@@ -622,15 +622,15 @@ function HomePage() {
               </div>
 
               {/* Center Desk & iMac Character (Only in What I Do) */}
-              <div className="relative flex items-center justify-center lg:col-span-4">
+              <div className="relative flex items-center justify-center overflow-visible lg:col-span-4">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-4 rounded-full bg-[#9333ea]/25 blur-[90px]"
+                  className="pointer-events-none absolute inset-0 rounded-full bg-[#9333ea]/30 blur-[100px]"
                 />
                 <img
                   src="/char-desk.png"
                   alt="Sanjeev working at studio desk"
-                  className="animate-float-character relative h-auto w-[320px] max-w-none drop-shadow-[0_24px_55px_rgba(0,0,0,0.85)] sm:w-[420px] lg:w-[460px]"
+                  className="animate-float-character relative h-auto w-[480px] max-w-none drop-shadow-[0_28px_65px_rgba(0,0,0,0.85)] sm:w-[640px] lg:w-[760px] xl:w-[860px]"
                 />
               </div>
 
