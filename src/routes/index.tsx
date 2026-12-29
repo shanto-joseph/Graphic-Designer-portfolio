@@ -10,6 +10,7 @@ import {
   Mail,
   Menu,
   Phone,
+  Share2,
   Sparkles,
   Video,
   X,
