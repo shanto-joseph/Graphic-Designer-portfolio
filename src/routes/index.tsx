@@ -373,13 +373,6 @@ function HomePage() {
             sanjeev.design
           </a>
 
-          <a
-            href="mailto:sanjeevsanju281@gmail.com"
-            className="hidden font-mono text-xs text-white/60 transition-colors hover:text-[#c084fc] md:inline-block"
-          >
-            sanjeevsanju281@gmail.com
-          </a>
-
           <nav className="hidden items-center gap-8 text-[11px] font-medium tracking-[0.2em] uppercase text-white/80 sm:flex">
             <a href="#about" className="transition-colors hover:text-[#c084fc]">
               About
@@ -936,17 +929,8 @@ function HomePage() {
             </h2>
 
             <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
-              {/* Column 1: Email & Phone */}
+              {/* Column 1: Direct Inquiry & Phone */}
               <div className="space-y-6">
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-wider text-white/45">Email</p>
-                  <a
-                    href="mailto:sanjeevsanju281@gmail.com"
-                    className="mt-1.5 block text-base font-medium text-white transition-colors hover:text-[#c084fc]"
-                  >
-                    sanjeevsanju281@gmail.com
-                  </a>
-                </div>
                 <div>
                   <p className="font-mono text-xs uppercase tracking-wider text-white/45">Phone</p>
                   <a
@@ -954,6 +938,17 @@ function HomePage() {
                     className="mt-1.5 block text-base font-medium text-white transition-colors hover:text-[#c084fc]"
                   >
                     +91 98765 43210
+                  </a>
+                </div>
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-wider text-white/45">Start a Project</p>
+                  <a
+                    href="mailto:sanjeevsanju281@gmail.com?subject=Project%20Inquiry%20-%20Sanjeev"
+                    className="mt-3 inline-flex items-center gap-2.5 rounded-full bg-[#c084fc] px-6 py-3 font-display text-xs font-bold uppercase tracking-wider text-[#0b080c] shadow-[0_0_30px_rgba(192,132,252,0.35)] transition-all hover:scale-105 hover:bg-[#d8b4fe]"
+                  >
+                    <Mail className="h-4 w-4" />
+                    <span>Email Me</span>
+                    <ArrowUpRight className="h-4 w-4" />
                   </a>
                 </div>
               </div>
@@ -1073,9 +1068,6 @@ function HomePage() {
               <p>
                 <strong className="text-white">Toolkit:</strong> Adobe Photoshop, Illustrator, After Effects,
                 Premiere Pro, InDesign, Figma, Runway Gen-3, Kling AI, Midjourney.
-              </p>
-              <p>
-                <strong className="text-white">Contact:</strong> sanjeevsanju281@gmail.com
               </p>
             </div>
             <div className="mt-6 flex justify-end">
