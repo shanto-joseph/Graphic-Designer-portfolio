@@ -1,34 +1,35 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
-  ArrowDownRight,
   ArrowUpRight,
-  Box,
-  CircleArrowUp,
+  ChevronDown,
   Eye,
-  Feather,
+  FileText,
+  Film,
+  Instagram,
   Layers3,
+  Linkedin,
   Mail,
   Menu,
+  Palette,
   Phone,
-  Share2,
   Sparkles,
   Video,
   X,
 } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { Button } from "@/components/ui/button";
+type ProjectCategory = "social" | "logo" | "branding" | "packaging" | "video";
 
 type PortfolioProject = {
   id: string;
   title: string;
   service: string;
-  category: "social" | "logo" | "branding" | "packaging" | "video";
+  category: ProjectCategory;
   year: string;
+  tools: string;
   summary: string;
   deliverables: string[];
-  visual: "social" | "logo" | "branding" | "packaging" | "video";
-  accent: "yellow" | "ink" | "gray";
+  visual: ProjectCategory;
 };
 
 const portfolioProjects: PortfolioProject[] = [
@@ -38,1046 +39,1142 @@ const portfolioProjects: PortfolioProject[] = [
     service: "Social Media Post Design",
     category: "social",
     year: "2026",
+    tools: "Photoshop, Illustrator, Figma, Content Systems",
     summary:
       "High-energy social media campaigns, carousel sequences, promotional banners, and reel covers designed to stop the scroll and drive active engagement.",
     deliverables: ["Instagram Carousels", "Ad Creatives", "Reel Covers", "Story Templates"],
     visual: "social",
-    accent: "yellow",
   },
   {
     id: "02",
-    title: "Kanso Architectural Studio",
+    title: "Kuroki Studio Identity",
     service: "Logo Design",
     category: "logo",
     year: "2026",
+    tools: "Illustrator, Vector Grid, Typography, Brand Marks",
     summary:
-      "A timeless geometric monogram and minimalist typographic mark built with mathematical balance, adaptable across digital screens and physical signage.",
-    deliverables: ["Primary Logotype", "Secondary Monogram", "Icon Suite", "Vector Guidelines"],
+      "Minimalist geometric logo mark and custom wordmark engineered for scalability across digital avatars, packaging stamps, and architectural signage.",
+    deliverables: ["Primary Logomark", "Monogram Badge", "Vector Guidelines", "Color Variations"],
     visual: "logo",
-    accent: "ink",
   },
   {
     id: "03",
-    title: "Verve Organic Botanicals",
+    title: "Noir & Co. Roasters",
     service: "Branding Design",
     category: "branding",
     year: "2025",
+    tools: "Illustrator, InDesign, Color Systems, Brand Books",
     summary:
-      "A comprehensive visual identity system featuring curated earthy color palettes, bespoke typography pairings, brand assets, and complete brand guidelines.",
-    deliverables: ["Brand Identity System", "Color & Type Rules", "Brand Guidelines", "Stationery Kit"],
+      "Complete visual brand identity system combining bold editorial typography, bespoke color palettes, stationery sets, and digital touchpoints.",
+    deliverables: ["Brand Guidelines", "Typography System", "Stationery Kit", "Social Brand Kit"],
     visual: "branding",
-    accent: "gray",
   },
   {
     id: "04",
-    title: "Nectar Cold Brew Roasters",
+    title: "Botanica Skincare Co.",
     service: "Packaging Design",
     category: "packaging",
     year: "2025",
+    tools: "Illustrator, 3D Mockups, Box Dielines, Foil Specs",
     summary:
-      "Striking retail packaging with tactile bottle labels, custom structural box dielines, pouch graphics, and an unboxing experience that stands out on retail shelves.",
-    deliverables: ["Product Box Dielines", "Bottle & Can Labels", "Coffee Pouch Graphics", "3D Mockups"],
+      "Striking retail packaging with tactile bottle labels, custom structural box dielines, pouch graphics, and an unboxing experience built for retail shelves.",
+    deliverables: ["Product Box Dielines", "Bottle & Jar Labels", "Pouch Graphics", "3D Mockups"],
     visual: "packaging",
-    accent: "yellow",
   },
   {
     id: "05",
     title: "Monolith AI Launch Film",
     service: "AI Video Creator",
     category: "video",
-    year: "2025",
+    year: "2026",
+    tools: "Runway Gen-3, Kling AI, After Effects, Premiere Pro",
     summary:
       "AI-generated brand launch film featuring generative product scenes, dynamic motion transitions, and synced sound design for digital campaigns.",
     deliverables: ["AI Launch Reel", "Generative Scenes", "Motion Typography", "4K Social Cuts"],
     visual: "video",
-    accent: "ink",
   },
   {
     id: "06",
-    title: "Solstice Summer Apparel",
-    service: "Social Media Post Design",
-    category: "social",
-    year: "2026",
-    summary:
-      "Seasonal fashion feed rollout featuring multi-slide aesthetic product lookbooks, sale countdown stories, and high-conversion retargeting ad graphics.",
-    deliverables: ["Lookbook Carousels", "Sale Launch Stories", "Paid Ad Banners", "Highlight Icons"],
-    visual: "social",
-    accent: "yellow",
-  },
-  {
-    id: "07",
-    title: "Vanguard Fintech Labs",
-    service: "Logo Design",
-    category: "logo",
-    year: "2026",
-    summary:
-      "A progressive, sharp visual symbol and custom wordmark conveying security, speed, and algorithmic intelligence across fintech web & mobile apps.",
-    deliverables: ["App Icon Vector", "Responsive Logo Marks", "Monochrome Variants", "Favicon Kit"],
-    visual: "logo",
-    accent: "ink",
-  },
-  {
-    id: "08",
-    title: "Apex Venture Capital",
-    service: "Branding Design",
-    category: "branding",
-    year: "2025",
-    summary:
-      "High-end corporate identity for a Silicon Valley venture firm, featuring editorial pitch deck systems, executive business cards, and letterheads.",
-    deliverables: ["Pitch Deck Design", "Corporate Guidelines", "Letterhead & Cards", "Email Signature"],
-    visual: "branding",
-    accent: "gray",
-  },
-  {
-    id: "09",
-    title: "Lumière Botanical Candles",
-    service: "Packaging Design",
-    category: "packaging",
-    year: "2025",
-    summary:
-      "Luxury fragrance packaging with gold-foil embossed rigid boxes, tactile matte glass jar labels, safety inserts, and tamper-evident seal stickers.",
-    deliverables: ["Rigid Gift Box", "Foil Jar Labels", "Unboxing Insert", "Barcode Placement"],
-    visual: "packaging",
-    accent: "yellow",
-  },
-  {
-    id: "10",
     title: "Haven AI Property Tour",
     service: "AI Video Creator",
     category: "video",
     year: "2025",
+    tools: "Midjourney, Kling AI, After Effects, Sound Design",
     summary:
       "Cinematic AI-assisted architectural showcase reel combining photorealistic generative flythroughs, atmospheric lighting, and vertical ad cuts.",
     deliverables: ["AI Walkthrough Reel", "Vertical Ad Cuts", "Voiceover & SFX", "Color Grading"],
     visual: "video",
-    accent: "ink",
   },
 ];
 
-const portfolioCapabilities = [
+const careerTimeline = [
   {
-    icon: Share2,
-    number: "01",
-    tag: "Digital & Feed",
-    category: "social" as const,
-    label: "Social Media Post",
-    highlight: "High-Converting Feed & Ads",
-    detail:
-      "Strategic carousel layouts, multi-slide graphics, promotional announcements, and ad creatives designed to drive clicks and stop the scroll.",
-    deliverables: ["Instagram Carousel Posts", "Promo Ad Creatives", "Story Graphic Sets", "Content Layout Systems"],
+    role: "Graphic & Social Designer",
+    company: "Creative Studio & Agencies",
+    year: "2021",
+    description:
+      "Crafted high-converting social media campaigns, vector logos, and brand visuals for fast-growing lifestyle, food, and tech brands.",
   },
   {
-    icon: Feather,
-    number: "02",
-    tag: "Identity Core",
-    category: "logo" as const,
-    label: "Logo Design",
-    highlight: "Distinctive & Timeless Marks",
-    detail:
-      "Memorable brand marks, typographic logotypes, monograms, and iconic emblems crafted with mathematical vector balance.",
-    deliverables: ["Primary & Sub-Logos", "Monograms & Icons", "100% Vector EPS/SVG", "Brand Usage Specs"],
+    role: "Brand & Packaging Lead",
+    company: "Identity & Retail Systems",
+    year: "2023",
+    description:
+      "Led end-to-end brand identity systems, custom packaging dielines, bottle & box labels, and editorial design guidelines.",
   },
   {
-    icon: Layers3,
-    number: "03",
-    tag: "Visual Systems",
-    category: "branding" as const,
-    label: "Branding Design",
-    highlight: "Cohesive Brand Worlds",
-    detail:
-      "End-to-end visual identity architecture: typography pairing rules, color theory palettes, brand guides, and collateral.",
-    deliverables: ["Brand Identity Systems", "Color & Type Rules", "Brand Guidelines Book", "Stationery Collateral"],
+    role: "Creative Designer & AI Video Creator",
+    company: "Freelance & Studio",
+    year: "NOW",
+    description:
+      "Combining graphic design mastery with AI video generation—producing generative brand reels, product motion ads, and complete visual worlds.",
   },
-  {
-    icon: Box,
-    number: "04",
-    tag: "Product & Shelf",
-    category: "packaging" as const,
-    label: "Packaging Design",
-    highlight: "Shelf-Ready Physical Goods",
-    detail:
-      "Custom box dielines, bottle/can/jar labels, retail pouches, and unboxing aesthetics prepared for industrial manufacturing.",
-    deliverables: ["Custom Box Dielines", "Bottle & Jar Labels", "Retail Pouch Design", "Production Dieline Files"],
-  },
-  {
-    icon: Video,
-    number: "05",
-    tag: "AI & Motion",
-    category: "video" as const,
-    label: "AI Video Creator",
-    highlight: "Generative Video & Motion",
-    detail:
-      "AI-powered video production: generative brand reels, product promos, realistic motion ads, voiceover sync, and dynamic social video edits.",
-    deliverables: ["AI Brand & Promo Reels", "Product Motion Ads", "Generative Visuals & Avatars", "Short-Form Video Edits"],
-  },
+];
+
+const techStackSpheres = [
+  { label: "Ps", name: "Photoshop", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0s", accent: false },
+  { label: "Ai", name: "Illustrator", size: "h-28 w-28 sm:h-32 sm:w-32", delay: "0.4s", accent: true },
+  { label: "Ae", name: "After Effects", size: "h-20 w-20 sm:h-24 sm:w-24", delay: "0.8s", accent: false },
+  { label: "Pr", name: "Premiere Pro", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "1.2s", accent: false },
+  { label: "Figma", name: "Figma", size: "h-28 w-28 sm:h-32 sm:w-32", delay: "0.3s", accent: false },
+  { label: "Runway", name: "Runway AI", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0.9s", accent: true },
+  { label: "Kling", name: "Kling AI", size: "h-20 w-20 sm:h-24 sm:w-24", delay: "1.4s", accent: false },
+  { label: "MJ", name: "Midjourney", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0.6s", accent: false },
+  { label: "Id", name: "InDesign", size: "h-20 w-20 sm:h-24 sm:w-24", delay: "1.1s", accent: false },
 ];
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sanjeev - Graphic Designer | Social Media, Logo, Branding, Packaging & AI Video" },
+      { title: "Sanjeev — Graphic Designer & AI Video Creator" },
       {
         name: "description",
         content:
-          "Sanjeev is a creative graphic designer specializing in Social Media Post Design, Logo Design, Branding Systems, Packaging Design, and AI Video Creation.",
+          "Sanjeev is a creative graphic designer and AI video creator specializing in Social Media, Logo Design, Branding, Packaging, and AI Video Production.",
       },
-      { property: "og:title", content: "Sanjeev - Creative Graphic Designer" },
+      { property: "og:title", content: "Sanjeev — Graphic Designer & AI Video Creator" },
       {
         property: "og:description",
         content:
-          "High-impact graphic design by Sanjeev: Social Media Posts, Logo Design, Branding Systems, Packaging Dielines, and AI Video Creation.",
+          "Creative graphic design and AI video production by Sanjeev: Social Media Posts, Logos, Branding Systems, Packaging, and AI Reels.",
       },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: SanjeevPortfolio,
+  component: HomePage,
 });
 
-function SanjeevPortfolio() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeProject, setActiveProject] = useState<PortfolioProject>(portfolioProjects[0]);
-  const [filter, setFilter] = useState<string>("all");
-  const [archiveModalOpen, setArchiveModalOpen] = useState(false);
-  const [modalFilter, setModalFilter] = useState<string>("all");
+function HomePage() {
+  const [showLoader, setShowLoader] = useState(true);
+  const [loaderPercent, setLoaderPercent] = useState(0);
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [expandedService, setExpandedService] = useState<"design" | "ai-video">("design");
+  const [workFilter, setWorkFilter] = useState<"all" | ProjectCategory>("all");
+  const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mouseTilt, setMouseTilt] = useState({ x: 0, y: 0 });
+  const [activePose, setActivePose] = useState<"front" | "left" | "right" | "down">("front");
+  const [scrollP, setScrollP] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(true);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const lastMouseTimeRef = useRef<number>(0);
+
+  const roles = ["GRAPHIC DESIGNER", "AI VIDEO CREATOR"];
+
+  // Subtle idle head-turn glances when mouse is still (using real rendered character poses)
+  useEffect(() => {
+    const glanceInterval = window.setInterval(() => {
+      if (Date.now() - lastMouseTimeRef.current < 2200) return;
+      const poses: Array<"front" | "left" | "right" | "down"> = [
+        "front",
+        "left",
+        "front",
+        "right",
+        "down",
+        "front",
+      ];
+      setActivePose((prev) => {
+        const idx = poses.indexOf(prev);
+        return poses[(idx + 1) % poses.length];
+      });
+    }, 2400);
+    return () => window.clearInterval(glanceInterval);
+  }, []);
+
+  // Track viewport size for responsive scroll choreography
+  useEffect(() => {
+    const check = () => setIsDesktop(window.innerWidth >= 1024);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
+  // Smooth scroll progress across Hero -> About Me -> What I Do (like GSAP ScrollTrigger)
+  useEffect(() => {
+    let targetP = 0;
+    let currentP = 0;
+    let rafId = 0;
+
+    const computeTarget = () => {
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+      const raw = -rect.top / scrollable;
+      targetP = Math.max(-0.05, Math.min(1.3, raw));
+    };
+
+    const tick = () => {
+      currentP += (targetP - currentP) * 0.12;
+      setScrollP(currentP);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    computeTarget();
+    window.addEventListener("scroll", computeTarget, { passive: true });
+    window.addEventListener("resize", computeTarget);
+    rafId = window.requestAnimationFrame(tick);
+
+    return () => {
+      window.removeEventListener("scroll", computeTarget);
+      window.removeEventListener("resize", computeTarget);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Fast intro preloader matching the reference video (00:00 - 00:02)
+  useEffect(() => {
+    const stepTimer = window.setInterval(() => {
+      setLoaderPercent((prev) => {
+        if (prev >= 100) {
+          window.clearInterval(stepTimer);
+          return 100;
+        }
+        return Math.min(100, prev + 10);
+      });
+    }, 65);
+
+    const hideTimer = window.setTimeout(() => {
+      setShowLoader(false);
+    }, 1150);
+
+    return () => {
+      window.clearInterval(stepTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, []);
+
+  // Cycle hero role label smoothly ("GRAPHIC DESIGNER" <-> "AI VIDEO CREATOR")
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setRoleIndex((prev) => (prev + 1) % roles.length);
+    }, 2800);
+    return () => window.clearInterval(interval);
+  }, [roles.length]);
+
+  // Global mouse parallax + natural pose switching across Hero
+  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    lastMouseTimeRef.current = Date.now();
+    const nx = e.clientX / window.innerWidth - 0.5;
+    const ny = e.clientY / window.innerHeight - 0.5;
+    setMouseTilt({ x: nx * 16, y: ny * -12 });
+
+    if (ny > 0.18) {
+      setActivePose("down");
+    } else if (nx < -0.14) {
+      setActivePose("left");
+    } else if (nx > 0.14) {
+      setActivePose("right");
+    } else {
+      setActivePose("front");
+    }
+  };
+
+  // Helper for piecewise linear interpolation
+  const lerp = (a: number, b: number, t: number) => a + (b - a) * Math.max(0, Math.min(1, t));
+
+  // Compute continuous 3D character transform across Hero (0) -> About (0.5) -> What I Do (0.9) -> Exit (1.15)
+  const clampedP = Math.max(0, scrollP);
+  const charX = isDesktop
+    ? clampedP < 0.48
+      ? lerp(0, -23, clampedP / 0.48)
+      : lerp(-23, -5, (clampedP - 0.48) / 0.42)
+    : 0;
+  const charY = isDesktop
+    ? clampedP > 0.96
+      ? lerp(0, -18, (clampedP - 0.96) / 0.22)
+      : lerp(0, 2, Math.min(1, clampedP / 0.5))
+    : clampedP < 0.45
+      ? lerp(-4, -22, clampedP / 0.45)
+      : clampedP > 0.95
+        ? lerp(-22, -40, (clampedP - 0.95) / 0.22)
+        : -22;
+  const charScale = isDesktop
+    ? clampedP < 0.48
+      ? lerp(1.06, 0.94, clampedP / 0.48)
+      : lerp(0.94, 0.84, (clampedP - 0.48) / 0.42)
+    : clampedP < 0.45
+      ? lerp(0.86, 0.62, clampedP / 0.45)
+      : 0.6;
+  const charRotateY = isDesktop
+    ? (clampedP < 0.48
+        ? lerp(0, 14, clampedP / 0.48)
+        : lerp(14, -8, (clampedP - 0.48) / 0.42)) + mouseTilt.x
+    : mouseTilt.x * 0.6;
+  // Portrait fades out cleanly after About Me (p = 0.55 -> 0.72) so it never overlaps What I Do
+  const charOpacity =
+    clampedP <= 0.55 ? 1 : Math.max(0, 1 - (clampedP - 0.55) / 0.16);
+  const displayPose = clampedP >= 0.24 ? "right" : activePose;
+
+  // Hero text fades smoothly on scroll
+  const heroTextOpacity = Math.max(0, 1 - clampedP / 0.24);
+  const heroTextShift = clampedP * -40;
 
   const filteredProjects =
-    filter === "all"
+    workFilter === "all"
       ? portfolioProjects
-      : portfolioProjects.filter((p) => p.category === filter);
-
-  const modalFilteredProjects =
-    modalFilter === "all"
-      ? portfolioProjects
-      : portfolioProjects.filter((p) => p.category === modalFilter);
-
-  // Lock body scroll when archive modal is open and handle Escape key
-  useEffect(() => {
-    if (archiveModalOpen) {
-      document.body.style.overflow = "hidden";
-      const handleKeyDown = (e: KeyboardEvent) => {
-        if (e.key === "Escape") setArchiveModalOpen(false);
-      };
-      window.addEventListener("keydown", handleKeyDown);
-      return () => {
-        document.body.style.overflow = "";
-        window.removeEventListener("keydown", handleKeyDown);
-      };
-    } else {
-      document.body.style.overflow = "";
-    }
-  }, [archiveModalOpen]);
+      : portfolioProjects.filter((p) => p.category === workFilter);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background text-foreground selection:bg-signal selection:text-foreground">
-      {/* Top Header */}
-      <header className="sticky top-0 z-50 h-16 border-b border-border bg-background/90 backdrop-blur sm:h-18">
-        <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-12">
-          <a href="#top" className="display-type flex items-center gap-2.5 text-sm font-bold tracking-wider">
-            <img
-              src="/android-chrome-512x512.png"
-              alt="Sanjeev Logo"
-              className="size-7 object-contain rounded-sm"
-            />
-            <span className="uppercase">SANJEEV<span className="text-signal">.</span></span>
-          </a>
+    <div className="relative min-h-screen overflow-x-hidden bg-[#0b080c] text-[#f5f4f8] selection:bg-[#c084fc] selection:text-[#0b080c]">
+      {/* ================= PRELOADER OVERLAY (Matches 00:00 - 00:02 of reference) ================= */}
+      {showLoader && (
+        <div
+          onClick={() => setShowLoader(false)}
+          className="fixed inset-0 z-[100] flex cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#eae8ed] text-[#111015] transition-opacity duration-500"
+        >
+          <div className="relative flex w-full items-center overflow-hidden py-8">
+            <div className="animate-marquee flex whitespace-nowrap text-3xl font-semibold tracking-tight uppercase sm:text-5xl md:text-6xl">
+              <span className="mx-6">A CREATIVE DESIGNER</span>
+              <span className="mx-4 text-[#8b5cf6]">•</span>
+              <span className="mx-6">AI VIDEO CREATOR</span>
+              <span className="mx-4 text-[#8b5cf6]">•</span>
+              <span className="mx-6">A CREATIVE DESIGNER</span>
+              <span className="mx-4 text-[#8b5cf6]">•</span>
+              <span className="mx-6">AI VIDEO CREATOR</span>
+              <span className="mx-4 text-[#8b5cf6]">•</span>
+            </div>
 
-          <nav className="hidden items-center gap-7 display-type text-xs uppercase md:flex">
-            <a className="link-line" href="#services">Services</a>
-            <a className="link-line" href="#work">Work</a>
-            <a className="link-line" href="#about">About</a>
-            <a className="link-line" href="#contact">Contact</a>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <Button
-              asChild
-              className="hidden h-10 rounded-none bg-foreground px-4 display-type text-xs uppercase text-background hover:bg-signal hover:text-foreground sm:h-11 sm:px-5 md:inline-flex"
-            >
-              <a href="#contact">
-                Start a project <ArrowUpRight className="ml-1.5 size-4" />
-              </a>
-            </Button>
-
-            <Button
-              aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-              variant="ghost"
-              size="icon"
-              className="rounded-none md:hidden"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-            </Button>
+            {/* Central dark pill */}
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#111015] px-7 py-3 text-xs font-semibold tracking-[0.2em] text-white shadow-[0_12px_40px_rgba(0,0,0,0.45)] sm:px-9 sm:py-3.5 sm:text-sm">
+              <div className="flex items-center gap-3">
+                <span>LOADING {loaderPercent}%</span>
+                <span className="h-2.5 w-2.5 rounded-full bg-[#c084fc] shadow-[0_0_12px_#c084fc]" />
+              </div>
+            </div>
           </div>
         </div>
+      )}
 
-        {/* Mobile Navigation Dropdown */}
-        {menuOpen && (
-          <nav className="border-t border-border bg-background/98 px-5 py-5 display-type text-sm uppercase md:hidden shadow-lg">
-            <div className="flex flex-col gap-4">
-              <a className="py-1 text-foreground hover:text-signal" href="#services" onClick={() => setMenuOpen(false)}>Services</a>
-              <a className="py-1 text-foreground hover:text-signal" href="#work" onClick={() => setMenuOpen(false)}>Work</a>
-              <a className="py-1 text-foreground hover:text-signal" href="#about" onClick={() => setMenuOpen(false)}>About</a>
-              <a className="py-1 text-foreground hover:text-signal" href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
-            </div>
+      {/* ================= TOP MINIMAL NAVBAR ================= */}
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-[#0b080c]/75 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1400px] items-center justify-between px-5 sm:px-8 lg:px-12">
+          <a href="#top" className="font-display text-sm font-semibold tracking-tight text-white transition-colors hover:text-[#c084fc]">
+            sanjeev.design
+          </a>
+
+          <a
+            href="mailto:sanjeevsanju281@gmail.com"
+            className="hidden font-mono text-xs text-white/60 transition-colors hover:text-[#c084fc] md:inline-block"
+          >
+            sanjeevsanju281@gmail.com
+          </a>
+
+          <nav className="hidden items-center gap-8 text-[11px] font-medium tracking-[0.2em] uppercase text-white/80 sm:flex">
+            <a href="#about" className="transition-colors hover:text-[#c084fc]">
+              About
+            </a>
+            <a href="#work" className="transition-colors hover:text-[#c084fc]">
+              Work
+            </a>
+            <a href="#contact" className="transition-colors hover:text-[#c084fc]">
+              Contact
+            </a>
           </nav>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-white/15 text-white sm:hidden"
+            aria-label="Toggle Menu"
+          >
+            {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="border-t border-white/10 bg-[#0b080c]/95 px-5 py-4 sm:hidden">
+            <div className="flex flex-col gap-3 text-xs font-medium tracking-[0.2em] uppercase text-white/85">
+              <a href="#about" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-[#c084fc]">
+                About
+              </a>
+              <a href="#services" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-[#c084fc]">
+                What I Do
+              </a>
+              <a href="#work" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-[#c084fc]">
+                Work
+              </a>
+              <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-[#c084fc]">
+                Contact
+              </a>
+            </div>
+          </div>
         )}
       </header>
 
-      <main id="top">
-        {/* HERO SECTION - Sized to fit the desktop viewport gracefully */}
-        <section className="hero-grid flex flex-col justify-between border-b border-border lg:h-[calc(100svh-4.5rem)] lg:min-h-[620px] lg:max-h-[calc(100svh-4.5rem)]">
-          <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-center px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-6">
-            <div className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8 xl:gap-12">
-              
-              {/* Vertical Side Tag on Desktop */}
-              <div className="hidden lg:col-span-1 lg:flex lg:flex-col lg:items-start lg:justify-center">
-                <p className="display-type vertical-label text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                  Design • Direction • 2026
+      {/* ================= FIXED BOTTOM-LEFT SOCIAL RAIL ================= */}
+      <aside className="fixed bottom-8 left-6 z-30 hidden flex-col items-center gap-5 lg:flex">
+        <a
+          href="https://instagram.com"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Instagram"
+          className="text-white/55 transition-all hover:-translate-y-0.5 hover:text-[#c084fc]"
+        >
+          <Instagram className="h-4 w-4" />
+        </a>
+        <a
+          href="https://linkedin.com"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="LinkedIn"
+          className="text-white/55 transition-all hover:-translate-y-0.5 hover:text-[#c084fc]"
+        >
+          <Linkedin className="h-4 w-4" />
+        </a>
+        <a
+          href="mailto:sanjeevsanju281@gmail.com"
+          aria-label="Email"
+          className="text-white/55 transition-all hover:-translate-y-0.5 hover:text-[#c084fc]"
+        >
+          <Mail className="h-4 w-4" />
+        </a>
+        <a
+          href="tel:+919876543210"
+          aria-label="Phone"
+          className="text-white/55 transition-all hover:-translate-y-0.5 hover:text-[#c084fc]"
+        >
+          <Phone className="h-4 w-4" />
+        </a>
+      </aside>
+
+      {/* ================= FIXED BOTTOM-RIGHT RESUME PILL ================= */}
+      <button
+        type="button"
+        onClick={() => setResumeOpen(true)}
+        className="fixed bottom-8 right-6 z-30 hidden items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-2 font-mono text-[10px] tracking-[0.22em] uppercase text-white/75 backdrop-blur-md transition-all hover:border-[#c084fc]/60 hover:bg-[#c084fc]/15 hover:text-white lg:inline-flex"
+      >
+        <span>RESUME</span>
+        <FileText className="h-3.5 w-3.5 text-[#c084fc]" />
+      </button>
+
+      <main id="top" onMouseMove={handleStageMouseMove}>
+        {/* ================= SCROLL-CHOREOGRAPHED 3D CHARACTER STAGE (Hero -> About -> What I Do) ================= */}
+        <div ref={stageRef} className="relative">
+          {/* Continuous Fixed Character Layer */}
+          {charOpacity > 0.01 && (
+            <div
+              aria-hidden="true"
+              style={{
+                opacity: charOpacity,
+                transform: `translate3d(${charX}vw, ${charY}vh, 0) scale(${charScale})`,
+              }}
+              className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center will-change-transform"
+            >
+              {/* Dynamic Purple Ambient Rim Glow */}
+              <div
+                style={{
+                  transform: `translate3d(${mouseTilt.x * 1.6}px, ${mouseTilt.y * -1.6}px, 0)`,
+                }}
+                className="animate-pulse-violet absolute h-[340px] w-[340px] rounded-full bg-[#7e22ce]/40 blur-[110px] sm:h-[460px] sm:w-[460px]"
+              />
+
+              {/* Breathing + Cursor-Tracking 3D Character Portrait (Hero -> About Me only) */}
+              <div
+                style={{
+                  transform: `perspective(1000px) rotateY(${charRotateY}deg) rotateX(${mouseTilt.y}deg)`,
+                  transformStyle: "preserve-3d",
+                  transition: "transform 160ms ease-out",
+                }}
+                className="relative flex items-center justify-center"
+              >
+                <div className="animate-float-character relative h-[320px] w-[320px] sm:h-[410px] sm:w-[410px] lg:h-[470px] lg:w-[470px]">
+                  {[
+                    { key: "front" as const, src: "/char-front.jpg" },
+                    { key: "left" as const, src: "/char-left.jpg" },
+                    { key: "right" as const, src: "/char-right.jpg" },
+                    { key: "down" as const, src: "/char-down.jpg" },
+                  ].map((pose) => (
+                    <img
+                      key={pose.key}
+                      src={pose.src}
+                      alt={`Sanjeev 3D Character (${pose.key})`}
+                      className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300 [mask-image:radial-gradient(ellipse_66%_72%_at_50%_46%,black_44%,rgba(0,0,0,0.55)_63%,transparent_84%)] ${
+                        displayPose === pose.key ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ================= 01. HERO SECTION ================= */}
+          <section className="relative z-20 flex min-h-screen items-center justify-center px-5 pt-20 pb-16 sm:px-8 lg:px-16">
+            <div
+              style={{
+                opacity: heroTextOpacity,
+                transform: `translateY(${heroTextShift}px)`,
+              }}
+              className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-8 pt-64 lg:grid-cols-12 lg:items-center lg:pt-0"
+            >
+              {/* Left Intro */}
+              <div className="text-center lg:col-span-4 lg:text-left">
+                <p className="font-display text-lg font-medium text-[#c084fc] sm:text-xl">Hello! I&apos;m</p>
+                <h1 className="font-display mt-1 text-4xl font-bold tracking-tight uppercase text-white sm:text-5xl lg:text-6xl">
+                  SANJEEV
+                </h1>
+                <p className="mt-3 text-sm text-white/55 lg:max-w-xs">
+                  Visual storytelling through high-impact graphic design &amp; generative AI video.
                 </p>
               </div>
 
-              {/* Main Text Content */}
-              <div className="lg:col-span-6 xl:col-span-6">
-                <div className="display-type inline-flex items-center gap-2.5 bg-foreground px-3.5 py-1.5 text-[11px] uppercase tracking-wider text-background">
-                  <span className="size-2 animate-pulse bg-signal" />
-                  Open For Select Design Briefs
-                </div>
+              {/* Center Spacer (Occupied by Fixed 3D Character) */}
+              <div className="hidden lg:col-span-4 lg:block" />
 
-                <h1 className="display-type mt-4 text-5xl font-bold uppercase leading-[0.88] tracking-tight sm:mt-5 sm:text-7xl lg:text-[5.8rem] xl:text-[6.8rem]">
-                  Sanjeev
-                </h1>
-
-                <div className="mt-5 max-w-[540px] border-l-3 border-signal pl-4 sm:mt-6 sm:border-l-4 sm:pl-6">
-                  <p className="text-lg font-medium leading-snug sm:text-2xl lg:text-[1.4rem]">
-                    Creative graphic designer crafting captivating visual identities, physical packaging, and high-impact design that make ideas shine.
-                  </p>
-                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground sm:mt-4 sm:text-sm lg:text-base">
-                    Focused on clean concept execution, strong typographic rhythm, and production-ready artwork built for real-world impact.
-                  </p>
-                </div>
-
-                {/* CTA Buttons */}
-                <div className="mt-6 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3.5">
-                  <Button
-                    asChild
-                    className="h-10 rounded-none bg-foreground px-5 display-type text-xs uppercase text-background hover:bg-signal hover:text-foreground sm:h-11"
+              {/* Right Animated Role */}
+              <div className="text-center lg:col-span-4 lg:text-right">
+                <p className="font-display text-lg font-medium text-[#c084fc] sm:text-xl">A Creative</p>
+                <div className="relative mt-1 h-16 overflow-hidden sm:h-20">
+                  <p
+                    aria-hidden="true"
+                    className="font-display pointer-events-none select-none text-2xl font-bold uppercase tracking-tight text-white/15 blur-[1px] sm:text-3xl lg:text-4xl"
                   >
-                    <a href="#work">
-                      View Selected Work <ArrowDownRight className="ml-1.5 size-4" />
-                    </a>
-                  </Button>
-                  <a
-                    href="mailto:sanjeevsanju281@gmail.com"
-                    className="display-type inline-flex h-10 items-center justify-center gap-2 border border-foreground bg-background/80 px-4 text-xs uppercase transition-colors hover:border-signal hover:bg-signal sm:h-11 sm:px-5"
+                    {roles[(roleIndex + 1) % roles.length]}
+                  </p>
+                  <p
+                    key={roles[roleIndex]}
+                    className="font-display -mt-5 text-2xl font-bold uppercase tracking-tight text-white transition-all duration-500 sm:text-3xl lg:text-4xl"
                   >
-                    <Mail className="size-4" />
-                    sanjeevsanju281@gmail.com
-                  </a>
+                    {roles[roleIndex]}
+                  </p>
                 </div>
               </div>
+            </div>
 
-              {/* Visual Frame Container - Height strictly controlled */}
-              <div className="relative flex h-[320px] w-full items-center justify-center sm:h-[400px] lg:col-span-5 lg:h-[440px] xl:h-[480px]">
-                {/* Graphic Backdrops */}
-                <div className="absolute inset-x-4 bottom-0 top-8 bg-signal sm:top-10" />
-                <div className="absolute -left-2 top-2 h-16 w-16 border border-foreground bg-background sm:h-24 sm:w-24" />
-                <div className="absolute bottom-6 -right-2 h-12 w-28 bg-foreground sm:bottom-8 sm:h-16 sm:w-36" />
-                
-                {/* Designer Portrait Image */}
-                <img
-                  src="/img1.png"
-                  alt="Black and white portrait of Sanjeev"
-                  className="relative z-10 h-full max-h-[320px] w-auto object-contain drop-shadow-md sm:max-h-[400px] lg:max-h-[440px] xl:max-h-[480px]"
+            {/* Scroll Cue */}
+            <a
+              href="#about"
+              style={{ opacity: heroTextOpacity }}
+              className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-1.5 text-[10px] font-mono tracking-[0.25em] uppercase text-white/45 transition-colors hover:text-[#c084fc]"
+            >
+              <span>Scroll</span>
+              <ChevronDown className="h-4 w-4 animate-bounce" />
+            </a>
+          </section>
+
+          {/* ================= 02. ABOUT ME SECTION ================= */}
+          <section id="about" className="relative z-20 flex min-h-screen items-center border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16">
+            <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-12 pt-52 lg:grid-cols-12 lg:pt-0">
+              {/* Left Spacer (Character glides here on scroll!) */}
+              <div className="hidden lg:col-span-5 lg:block" />
+
+              {/* About Copy on Right */}
+              <div className="lg:col-span-7">
+                <p className="font-mono text-xs font-semibold tracking-[0.25em] uppercase text-[#c084fc]">
+                  ABOUT ME
+                </p>
+                <h2 className="font-display mt-5 text-2xl font-medium leading-snug text-white/95 sm:text-3xl lg:text-4xl">
+                  I&apos;m a creative graphic designer &amp; AI video creator with a passion for blending visual
+                  craft with modern storytelling. Driven by curiosity, I turn ideas into scroll-stopping social
+                  media, iconic logos, packaging, and AI-powered motion.
+                </h2>
+                <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+                  <div>
+                    <span className="font-display text-2xl font-bold text-white sm:text-3xl">4+</span>
+                    <p className="mt-1 text-xs text-white/50">Years Experience</p>
+                  </div>
+                  <div>
+                    <span className="font-display text-2xl font-bold text-[#c084fc] sm:text-3xl">120+</span>
+                    <p className="mt-1 text-xs text-white/50">Brand &amp; Social Projects</p>
+                  </div>
+                  <div>
+                    <span className="font-display text-2xl font-bold text-white sm:text-3xl">AI+</span>
+                    <p className="mt-1 text-xs text-white/50">Generative Video Reels</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ================= 03. WHAT I DO SECTION ================= */}
+          <section id="services" className="relative z-20 flex min-h-screen items-center border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16">
+            <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-10 lg:grid-cols-12">
+              {/* Left Giant Title */}
+              <div className="lg:col-span-3">
+                <h2 className="font-display text-5xl font-bold leading-[0.95] tracking-tight uppercase text-white sm:text-6xl lg:text-7xl">
+                  WHAT <br />I <span className="text-[#c084fc]">DO</span>
+                </h2>
+                <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
+                  From static brand identities to generative AI motion films—click a discipline to explore tools
+                  &amp; deliverables.
+                </p>
+              </div>
+
+              {/* Center Desk & iMac Character (Only in What I Do) */}
+              <div className="relative flex items-center justify-center lg:col-span-4">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-4 rounded-full bg-[#9333ea]/25 blur-[90px]"
                 />
-
-                {/* Floating Detail Badge */}
-                <div className="absolute right-0 top-0 z-20 w-44 border border-foreground bg-background p-3 shadow-md sm:w-52 sm:p-3.5">
-                  <p className="display-type text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Creative Ethos</p>
-                  <p className="mt-1 text-xs font-bold leading-tight uppercase sm:text-sm text-foreground">
-                    Where Good Ideas Take Shape
-                  </p>
-                </div>
-
-                {/* Bottom Floating Stamp */}
-                <div className="absolute bottom-2 left-2 z-20 hidden border border-foreground bg-background px-3 py-1.5 display-type text-[10px] uppercase sm:block shadow-sm">
-                  <span className="text-signal font-bold">●</span> Precision • Character • Impact
-                </div>
+                <img
+                  src="/char-desk.png"
+                  alt="Sanjeev working at studio desk"
+                  className="animate-float-character relative h-auto w-[320px] max-w-none drop-shadow-[0_24px_55px_rgba(0,0,0,0.85)] sm:w-[420px] lg:w-[460px]"
+                />
               </div>
 
+              {/* Right Corner-Bracket Dashed Cards (Matches 00:16 - 00:20 of reference) */}
+              <div className="space-y-6 lg:col-span-5">
+              {/* Card 1: DESIGN */}
+              <div
+                onClick={() => setExpandedService("design")}
+                className={`group relative cursor-pointer border border-dashed p-6 transition-all duration-300 sm:p-8 ${
+                  expandedService === "design"
+                    ? "border-[#c084fc]/60 bg-[#150f1e]/90 shadow-[0_0_50px_rgba(192,132,252,0.12)]"
+                    : "border-white/20 bg-white/[0.02] hover:border-white/40"
+                }`}
+              >
+                {/* Corner Brackets */}
+                <span className="pointer-events-none absolute -left-px -top-px h-3 w-3 border-l-2 border-t-2 border-white/70" />
+                <span className="pointer-events-none absolute -right-px -top-px h-3 w-3 border-r-2 border-t-2 border-white/70" />
+                <span className="pointer-events-none absolute -bottom-px -left-px h-3 w-3 border-b-2 border-l-2 border-white/70" />
+                <span className="pointer-events-none absolute -bottom-px -right-px h-3 w-3 border-b-2 border-r-2 border-white/70" />
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Palette className="h-5 w-5 text-[#c084fc]" />
+                    <h3 className="font-display text-2xl font-bold tracking-tight uppercase text-white">
+                      DESIGN
+                    </h3>
+                  </div>
+                  <ChevronDown
+                    className={`h-5 w-5 text-white/60 transition-transform duration-300 ${
+                      expandedService === "design" ? "rotate-180 text-[#c084fc]" : ""
+                    }`}
+                  />
+                </div>
+
+                <p className="mt-3 text-sm leading-relaxed text-white/65">
+                  Crafting high-converting social media posts, timeless vector logos, cohesive brand systems, and
+                  shelf-ready product packaging.
+                </p>
+
+                {expandedService === "design" && (
+                  <div className="mt-6 border-t border-white/10 pt-5">
+                    <p className="font-mono text-[11px] tracking-wider uppercase text-white/45">
+                      Skillset &amp; tools
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {[
+                        "Photoshop",
+                        "Illustrator",
+                        "Figma",
+                        "InDesign",
+                        "Social Media",
+                        "Logo Design",
+                        "Branding",
+                        "Packaging",
+                      ].map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/85"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Card 2: AI VIDEO CREATOR */}
+              <div
+                onClick={() => setExpandedService("ai-video")}
+                className={`group relative cursor-pointer border border-dashed p-6 transition-all duration-300 sm:p-8 ${
+                  expandedService === "ai-video"
+                    ? "border-[#c084fc]/60 bg-[#150f1e]/90 shadow-[0_0_50px_rgba(192,132,252,0.12)]"
+                    : "border-white/20 bg-white/[0.02] hover:border-white/40"
+                }`}
+              >
+                <span className="pointer-events-none absolute -left-px -top-px h-3 w-3 border-l-2 border-t-2 border-white/70" />
+                <span className="pointer-events-none absolute -right-px -top-px h-3 w-3 border-r-2 border-t-2 border-white/70" />
+                <span className="pointer-events-none absolute -bottom-px -left-px h-3 w-3 border-b-2 border-l-2 border-white/70" />
+                <span className="pointer-events-none absolute -bottom-px -right-px h-3 w-3 border-b-2 border-r-2 border-white/70" />
+
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <Video className="h-5 w-5 text-[#c084fc]" />
+                    <h3 className="font-display text-2xl font-bold tracking-tight uppercase text-white">
+                      AI VIDEO CREATOR
+                    </h3>
+                  </div>
+                  <ChevronDown
+                    className={`h-5 w-5 text-white/60 transition-transform duration-300 ${
+                      expandedService === "ai-video" ? "rotate-180 text-[#c084fc]" : ""
+                    }`}
+                  />
+                </div>
+
+                <p className="mt-3 text-sm leading-relaxed text-white/65">
+                  AI-powered video production: generative brand reels, product promo films, realistic motion ads,
+                  and dynamic short-form edits.
+                </p>
+
+                {expandedService === "ai-video" && (
+                  <div className="mt-6 border-t border-white/10 pt-5">
+                    <p className="font-mono text-[11px] tracking-wider uppercase text-white/45">
+                      Skillset &amp; tools
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {[
+                        "Runway Gen-3",
+                        "Kling AI",
+                        "Midjourney",
+                        "After Effects",
+                        "Premiere Pro",
+                        "AI Avatars",
+                        "Motion Ads",
+                        "Sound Sync",
+                      ].map((skill) => (
+                        <span
+                          key={skill}
+                          className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-white/85"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-
         </section>
+        </div>
 
-        {/* SERVICES / WHAT I DO SECTION - Compact & Sleek */}
-        <section id="services" className="scroll-mt-20 border-b border-border bg-studio-soft/20">
-          <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8 sm:py-12 lg:px-12">
-            {/* Compact Header */}
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div>
-                <p className="eyebrow">01 / Services</p>
-                <h2 className="display-type mt-2 text-3xl font-bold uppercase leading-tight sm:text-4xl lg:text-5xl">
-                  What I Design & Deliver
-                </h2>
-              </div>
-              <p className="max-w-[42ch] text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                5 specialized disciplines tailored for brands, products, and campaigns across digital screens and physical production.
-              </p>
-            </div>
+        {/* ================= 04. MY CAREER & EXPERIENCE (Matches 00:21 - 00:22) ================= */}
+        <section className="relative border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16 lg:py-32">
+          <div className="mx-auto max-w-[1100px]">
+            <h2 className="font-display text-center text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+              My career &amp; <br />
+              <span className="text-[#c084fc]">experience</span>
+            </h2>
 
-            {/* Compact 5 Services Grid */}
-            <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {portfolioCapabilities.map(({ icon: Icon, number, tag, category, label, detail }) => (
-                <button
-                  key={label}
-                  onClick={() => {
-                    setFilter(category);
-                    const matched = portfolioProjects.find((p) => p.category === category);
-                    if (matched) setActiveProject(matched);
-                    document.getElementById("work")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="group relative flex flex-col justify-between border border-border bg-background p-4 text-left transition-all hover:border-foreground hover:bg-studio-soft/40 sm:p-5"
+            <div className="relative mt-16 space-y-12 md:space-y-16">
+              {/* Center Glowing Timeline Line */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-4 top-2 bottom-2 w-px bg-gradient-to-b from-transparent via-[#c084fc]/60 to-transparent md:left-1/2 md:-translate-x-1/2"
+              />
+
+              {careerTimeline.map((item, idx) => (
+                <div
+                  key={item.year}
+                  className="relative grid grid-cols-1 items-start gap-4 pl-10 md:grid-cols-12 md:items-center md:gap-8 md:pl-0"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="display-type text-[11px] font-bold uppercase tracking-wider text-signal">{number}</span>
-                    <Icon className="size-4 text-foreground/80 transition-transform group-hover:scale-110 group-hover:text-signal" />
+                  {/* Role & Company */}
+                  <div className="md:col-span-5 md:text-right">
+                    <h3 className="font-display text-xl font-semibold text-white sm:text-2xl">{item.role}</h3>
+                    <p className="mt-1 text-xs font-medium text-[#c084fc]">{item.company}</p>
                   </div>
 
-                  <div className="mt-4">
-                    <h3 className="display-type text-base font-bold uppercase leading-tight group-hover:text-foreground">
-                      {label}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                      {detail}
-                    </p>
+                  {/* Year + Glowing Node */}
+                  <div className="flex items-center gap-3 md:col-span-2 md:justify-center">
+                    <span
+                      className={`absolute left-[11px] h-3 w-3 rounded-full md:static ${
+                        idx === careerTimeline.length - 1
+                          ? "bg-[#c084fc] shadow-[0_0_20px_#c084fc]"
+                          : "border-2 border-[#c084fc] bg-[#0b080c]"
+                      }`}
+                    />
+                    <span className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                      {item.year}
+                    </span>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-border/80 pt-2.5 display-type text-[10px] uppercase tracking-wider text-muted-foreground group-hover:text-foreground">
-                    <span className="font-semibold">{tag}</span>
-                    <ArrowDownRight className="size-3 text-signal transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
+                  {/* Description */}
+                  <div className="md:col-span-5">
+                    <p className="text-sm leading-relaxed text-white/60">{item.description}</p>
                   </div>
-                </button>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* WORK / SELECTED PROJECTS SECTION - Screen-Fit Proportions */}
-        <section id="work" className="scroll-mt-20 border-b border-border lg:min-h-[calc(100svh-4.5rem)] lg:flex lg:flex-col lg:justify-center">
-          <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-8">
-            {/* Header with Title & Category Filters + View All Modal Trigger */}
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-              <div>
-                <p className="eyebrow">02 / Selected Portfolio</p>
-                <h2 className="display-type mt-2 text-3xl font-bold uppercase leading-none sm:text-4xl lg:text-5xl">
-                  Featured Work
-                </h2>
-              </div>
-              
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Category Filter Chips */}
-                <div className="flex flex-wrap gap-1.5 display-type text-[11px] uppercase sm:gap-2">
-                  {[
-                    { key: "all", label: "All" },
-                    { key: "social", label: "Social Media" },
-                    { key: "logo", label: "Logo Design" },
-                    { key: "branding", label: "Branding" },
-                    { key: "packaging", label: "Packaging" },
-                    { key: "video", label: "AI Video" },
-                  ].map((tab) => (
-                    <button
-                      key={tab.key}
-                      onClick={() => {
-                        setFilter(tab.key);
-                        const matched = tab.key === "all" ? portfolioProjects[0] : portfolioProjects.find(p => p.category === tab.key);
-                        if (matched) setActiveProject(matched);
-                      }}
-                      className={`border px-3 py-1 transition-colors ${
-                        filter === tab.key
-                          ? "border-foreground bg-foreground text-background font-bold"
-                          : "border-border bg-background text-muted-foreground hover:border-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
+        {/* ================= 05. MY WORK SECTION (Matches 00:23 - 00:29) ================= */}
+        <section id="work" className="relative border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16 lg:py-32">
+          <div className="mx-auto max-w-[1280px]">
+            <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+              <h2 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+                My <span className="text-[#c084fc]">Work</span>
+              </h2>
 
-                {/* VIEW MORE / POPUP TRIGGER BUTTON */}
-                <button
-                  onClick={() => {
-                    setModalFilter(filter);
-                    setArchiveModalOpen(true);
-                  }}
-                  className="border border-foreground bg-signal px-3.5 py-1 display-type text-[11px] font-bold uppercase tracking-wider text-foreground shadow-2xs transition-all hover:bg-foreground hover:text-background flex items-center gap-1.5"
-                >
-                  <Eye className="size-3.5" />
-                  <span>View More ({portfolioProjects.length})</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Showcase Grid Container */}
-            <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8 xl:gap-10">
-              {/* Main Featured Project Display */}
-              <div className="lg:col-span-8">
-                <div className="grid grid-cols-1 border border-foreground md:grid-cols-2 shadow-sm">
-                  {/* Visual Preview Frame */}
-                  <div
-                    className={`relative flex h-[280px] sm:h-[340px] lg:h-[360px] xl:h-[390px] overflow-hidden p-5 sm:p-6 ${
-                      activeProject.accent === "yellow"
-                        ? "bg-signal"
-                        : activeProject.accent === "ink"
-                          ? "bg-foreground text-background"
-                          : "bg-studio-soft text-foreground"
+              {/* Filter Chips */}
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { key: "all" as const, label: "All" },
+                  { key: "social" as const, label: "Social Media" },
+                  { key: "logo" as const, label: "Logo" },
+                  { key: "branding" as const, label: "Branding" },
+                  { key: "packaging" as const, label: "Packaging" },
+                  { key: "video" as const, label: "AI Video" },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() => setWorkFilter(tab.key)}
+                    className={`rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-all ${
+                      workFilter === tab.key
+                        ? "border-[#c084fc] bg-[#c084fc] font-semibold text-[#0b080c]"
+                        : "border-white/15 bg-white/[0.03] text-white/70 hover:border-white/35 hover:text-white"
                     }`}
                   >
-                    <div className="absolute left-5 top-5 z-20 display-type text-[11px] uppercase opacity-80 font-bold">
-                      Case {activeProject.id} / {activeProject.year}
-                    </div>
-                    <ProjectVisual visual={activeProject.visual} />
-                  </div>
-
-                  {/* Project Details */}
-                  <div className="flex flex-col justify-between bg-background p-5 sm:p-6 lg:p-7">
-                    <div>
-                      <p className="display-type text-[11px] font-bold uppercase tracking-wider text-signal">
-                        {activeProject.id} • {activeProject.service}
-                      </p>
-                      <h3 className="display-type mt-2.5 text-2xl font-bold uppercase leading-tight sm:text-3xl lg:text-[1.85rem]">
-                        {activeProject.title}
-                      </h3>
-                      <p className="mt-3 text-xs leading-relaxed text-muted-foreground sm:text-sm">
-                        {activeProject.summary}
-                      </p>
-
-                      <div className="mt-4 border-t border-border pt-3">
-                        <p className="display-type text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Deliverables:</p>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {activeProject.deliverables.map((del) => (
-                            <span
-                              key={del}
-                              className="border border-border bg-studio-soft/60 px-2 py-0.5 text-[10px] display-type uppercase font-semibold text-foreground"
-                            >
-                              {del}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 border-t border-border pt-4 flex flex-wrap items-center gap-2.5">
-                      <Button
-                        asChild
-                        className="h-10 rounded-none bg-foreground px-4 display-type text-xs uppercase text-background hover:bg-signal hover:text-foreground"
-                      >
-                        <a href="#contact">
-                          Inquire about this service <ArrowUpRight className="ml-1.5 size-3.5" />
-                        </a>
-                      </Button>
-                      <button
-                        onClick={() => {
-                          setModalFilter(activeProject.category);
-                          setArchiveModalOpen(true);
-                        }}
-                        className="h-10 border border-border bg-studio-soft/40 px-3 display-type text-[11px] uppercase font-bold text-muted-foreground hover:border-foreground hover:text-foreground transition-colors"
-                      >
-                        All {activeProject.service} →
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Project Navigation List */}
-              <div className="lg:col-span-4 flex flex-col justify-between">
-                <div>
-                  <p className="display-type text-[11px] uppercase font-bold tracking-wider text-muted-foreground pb-2">
-                    Select Project
-                  </p>
-                  <div className="border-t border-foreground">
-                    {filteredProjects.map((project) => (
-                      <button
-                        key={project.id}
-                        onClick={() => setActiveProject(project)}
-                        className={`group grid w-full grid-cols-[2rem_1fr_auto] items-center gap-3 border-b border-border px-3 py-3 text-left transition-colors hover:bg-studio-soft/80 ${
-                          activeProject.id === project.id ? "bg-studio-soft border-l-4 border-l-signal" : ""
-                        }`}
-                      >
-                        <span className="display-type text-xs font-bold text-signal">{project.id}</span>
-                        <span className="min-w-0">
-                          <span className="display-type block text-sm font-bold uppercase truncate group-hover:text-foreground">
-                            {project.title}
-                          </span>
-                          <span className="block text-[11px] text-muted-foreground truncate">
-                            {project.service}
-                          </span>
-                        </span>
-                        <ArrowUpRight className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Quick Link into Complete Archive */}
-                <button
-                  onClick={() => {
-                    setModalFilter("all");
-                    setArchiveModalOpen(true);
-                  }}
-                  className="mt-4 flex w-full items-center justify-between border border-dashed border-foreground/40 bg-studio-soft/50 p-3 display-type text-[11px] font-bold uppercase tracking-wider text-foreground transition-colors hover:border-foreground hover:bg-signal"
-                >
-                  <span>Open Full Archive ({portfolioProjects.length} Works)</span>
-                  <ArrowUpRight className="size-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* COMPLETE DESIGN ARCHIVE POPUP MODAL */}
-        {archiveModalOpen && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/80 p-3 sm:p-6 lg:p-8 backdrop-blur-md animate-in fade-in duration-200"
-            onClick={() => setArchiveModalOpen(false)}
-          >
-            <div
-              className="relative flex max-h-[92vh] w-full max-w-6xl flex-col border-2 border-foreground bg-background shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {/* Modal Top Bar */}
-              <div className="flex flex-col gap-3 border-b border-border bg-studio-soft/40 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="size-2 bg-signal" />
-                    <p className="eyebrow !m-0">Archive • {portfolioProjects.length} Works</p>
-                  </div>
-                  <h3 className="display-type mt-1 text-2xl font-bold uppercase leading-none sm:text-3xl">
-                    All Works & Deliverables
-                  </h3>
-                </div>
-
-                {/* Close Button */}
-                <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <span className="hidden sm:inline-block display-type text-[10px] uppercase text-muted-foreground border border-border px-2 py-1">
-                    ESC to close
-                  </span>
-                  <button
-                    onClick={() => setArchiveModalOpen(false)}
-                    className="grid size-9 place-items-center border border-foreground bg-foreground text-background transition-colors hover:bg-signal hover:text-foreground"
-                    aria-label="Close archive dialog"
-                  >
-                    <X className="size-5" />
+                    {tab.label}
                   </button>
-                </div>
+                ))}
               </div>
+            </div>
 
-              {/* Modal Filter Tabs */}
-              <div className="border-b border-border bg-background px-4 py-3 sm:px-6">
-                <div className="flex flex-wrap gap-1.5 display-type text-[11px] uppercase">
-                  {[
-                    { key: "all", label: `All (${portfolioProjects.length})` },
-                    { key: "social", label: `Social Media (${portfolioProjects.filter(p => p.category === "social").length})` },
-                    { key: "logo", label: `Logo Design (${portfolioProjects.filter(p => p.category === "logo").length})` },
-                    { key: "branding", label: `Branding (${portfolioProjects.filter(p => p.category === "branding").length})` },
-                    { key: "packaging", label: `Packaging (${portfolioProjects.filter(p => p.category === "packaging").length})` },
-                    { key: "video", label: `AI Video (${portfolioProjects.filter(p => p.category === "video").length})` },
-                  ].map((tab) => (
-                    <button
-                      key={tab.key}
-                      onClick={() => setModalFilter(tab.key)}
-                      className={`border px-3 py-1 transition-colors ${
-                        modalFilter === tab.key
-                          ? "border-foreground bg-foreground text-background font-bold"
-                          : "border-border bg-studio-soft/30 text-muted-foreground hover:border-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Modal Scrollable Projects Grid */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6">
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {modalFilteredProjects.map((project) => (
-                    <div
-                      key={project.id}
-                      className="group flex flex-col justify-between border border-border bg-background transition-all hover:border-foreground hover:shadow-lg"
-                    >
-                      {/* Mini Visual Stage Header */}
-                      <div
-                        className={`relative h-44 overflow-hidden p-4 ${
-                          project.accent === "yellow"
-                            ? "bg-signal"
-                            : project.accent === "ink"
-                              ? "bg-foreground text-background"
-                              : "bg-studio-soft text-foreground"
-                        }`}
-                      >
-                        <div className="absolute left-3 top-3 z-10 display-type text-[10px] uppercase font-bold opacity-85">
-                          {project.id} • {project.year}
-                        </div>
-                        <div className="scale-75 origin-center">
-                          <ProjectVisual visual={project.visual} />
-                        </div>
-                      </div>
-
-                      {/* Content Body */}
-                      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
-                        <div>
-                          <span className="display-type text-[10px] font-bold uppercase text-signal">
-                            {project.service}
-                          </span>
-                          <h4 className="display-type mt-1 text-lg font-bold uppercase leading-tight">
-                            {project.title}
-                          </h4>
-                          <p className="mt-2 text-xs leading-relaxed text-muted-foreground line-clamp-3">
-                            {project.summary}
-                          </p>
-
-                          <div className="mt-3 flex flex-wrap gap-1">
-                            {project.deliverables.map((del) => (
-                              <span
-                                key={del}
-                                className="border border-border bg-studio-soft/40 px-1.5 py-0.5 text-[9px] display-type uppercase text-foreground/80"
-                              >
-                                {del}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Modal Card Footer Actions */}
-                        <div className="mt-5 flex items-center justify-between border-t border-border pt-3">
-                          <button
-                            onClick={() => {
-                              setActiveProject(project);
-                              setFilter(project.category);
-                              setArchiveModalOpen(false);
-                              document.getElementById("work")?.scrollIntoView({ behavior: "smooth" });
-                            }}
-                            className="display-type text-[10px] font-bold uppercase text-foreground hover:text-signal transition-colors flex items-center gap-1"
-                          >
-                            <span>Inspect on Stage</span>
-                            <ArrowUpRight className="size-3" />
-                          </button>
-
-                          <a
-                            href="#contact"
-                            onClick={() => setArchiveModalOpen(false)}
-                            className="display-type text-[10px] font-bold uppercase text-muted-foreground hover:text-foreground transition-colors"
-                          >
-                            Inquire →
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Modal Footer Summary */}
-              <div className="flex flex-col gap-2 border-t border-border bg-studio-soft/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <span className="display-type text-[11px] uppercase text-muted-foreground">
-                  Showing <span className="font-bold text-foreground">{modalFilteredProjects.length}</span> of {portfolioProjects.length} Works
-                </span>
-                <a
-                  href="#contact"
-                  onClick={() => setArchiveModalOpen(false)}
-                  className="display-type text-[11px] font-bold uppercase text-foreground hover:text-signal transition-colors"
+            {/* Sleek Divided Grid */}
+            <div className="mt-12 grid grid-cols-1 border-t border-white/10 md:grid-cols-2 lg:grid-cols-3">
+              {filteredProjects.map((project) => (
+                <article
+                  key={project.id}
+                  onClick={() => setSelectedProject(project)}
+                  className="group flex cursor-pointer flex-col justify-between border-b border-white/10 p-6 transition-colors hover:bg-white/[0.03] md:border-r md:p-8"
                 >
-                  Need a custom commission? Start a conversation →
-                </a>
-              </div>
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="font-display text-4xl font-bold text-white/85 transition-colors group-hover:text-[#c084fc]">
+                        {project.id}
+                      </span>
+                      <div className="text-right">
+                        <h3 className="font-display text-lg font-semibold text-white">{project.title}</h3>
+                        <p className="text-xs text-white/50">{project.service}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-5">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-white/40">
+                        Tools and features
+                      </p>
+                      <p className="mt-1 text-xs text-white/75">{project.tools}</p>
+                    </div>
+                  </div>
+
+                  {/* Visual Card Preview */}
+                  <div className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#130d1a]">
+                    <ProjectCardVisual project={project} />
+                    <div className="absolute inset-0 flex items-center justify-center bg-[#0b080c]/60 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
+                      <span className="inline-flex items-center gap-2 rounded-full bg-[#c084fc] px-4 py-2 font-mono text-xs font-semibold uppercase text-[#0b080c]">
+                        <Eye className="h-3.5 w-3.5" />
+                        View Project
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
-        )}
+        </section>
 
-        {/* ABOUT SECTION - Screen-Fit Proportions */}
-        <section id="about" className="scroll-mt-20 border-b border-border lg:min-h-[calc(100svh-4.5rem)] lg:flex lg:items-center">
-          <div className="mx-auto w-full max-w-[1440px] px-4 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-12">
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-14">
-              
-              {/* Visual Image / Graphics Frame */}
-              <div className="relative flex h-[340px] items-center justify-center sm:h-[400px] lg:col-span-5 lg:h-[440px] xl:h-[480px]">
-                <div className="absolute inset-x-4 bottom-0 top-8 bg-foreground" />
-                <div className="absolute left-0 top-0 h-16 w-32 bg-signal sm:h-20 sm:w-36" />
-                <img
-                  src="/img2.png"
-                  alt="Black and white portrait of Sanjeev in sunglasses"
-                  className="relative z-10 h-full max-h-[340px] w-auto object-contain drop-shadow-md sm:max-h-[400px] lg:max-h-[440px] xl:max-h-[480px]"
-                />
-                <div className="absolute bottom-3 right-2 z-20 border border-background bg-background px-3 py-1.5 display-type text-[10px] uppercase font-bold text-foreground shadow-sm">
-                  Sanjeev / Creative Designer
+        {/* ================= 06. MY TECHSTACK (Matches 00:30 - 00:37) ================= */}
+        <section className="relative overflow-hidden border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16 lg:py-32">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7e22ce]/25 blur-[140px]"
+          />
+
+          <div className="relative z-10 mx-auto max-w-[1100px] text-center">
+            <h2 className="font-display text-3xl font-semibold tracking-wider uppercase text-white sm:text-5xl">
+              MY <span className="text-[#c084fc]">TECHSTACK</span>
+            </h2>
+            <p className="mt-3 text-sm text-white/55">
+              Design &amp; AI Video tools I use to bring concepts to life
+            </p>
+
+            {/* Floating Glossy 3D Spheres */}
+            <div className="mt-14 flex flex-wrap items-center justify-center gap-5 sm:gap-7">
+              {techStackSpheres.map((tool) => (
+                <div
+                  key={tool.label}
+                  style={{ animation: `float-orb 6s ease-in-out infinite`, animationDelay: tool.delay }}
+                  title={tool.name}
+                  className={`group relative flex ${tool.size} cursor-default flex-col items-center justify-center rounded-full border transition-transform duration-300 hover:scale-110 ${
+                    tool.accent
+                      ? "border-[#c084fc]/50 bg-[radial-gradient(circle_at_30%_30%,#f3e8ff,#c084fc_45%,#581c87_100%)] text-[#0b080c] shadow-[0_20px_50px_rgba(192,132,252,0.35)]"
+                      : "border-white/25 bg-[radial-gradient(circle_at_30%_30%,#ffffff,#d4d4d8_55%,#52525b_100%)] text-[#111015] shadow-[0_20px_45px_rgba(0,0,0,0.65)]"
+                  }`}
+                >
+                  <span className="font-display text-lg font-bold tracking-tight sm:text-xl">{tool.label}</span>
+                  <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider opacity-70">
+                    {tool.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ================= 07. CONTACT & FOOTER (Matches 00:38 - 00:39) ================= */}
+        <footer id="contact" className="border-t border-white/10 px-5 py-20 sm:px-8 lg:px-16">
+          <div className="mx-auto max-w-[1200px]">
+            <h2 className="font-display text-4xl font-bold tracking-tight uppercase text-white sm:text-6xl">
+              CONTACT
+            </h2>
+
+            <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
+              {/* Column 1: Email & Phone */}
+              <div className="space-y-6">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-wider text-white/45">Email</p>
+                  <a
+                    href="mailto:sanjeevsanju281@gmail.com"
+                    className="mt-1.5 block text-base font-medium text-white transition-colors hover:text-[#c084fc]"
+                  >
+                    sanjeevsanju281@gmail.com
+                  </a>
+                </div>
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-wider text-white/45">Phone</p>
+                  <a
+                    href="tel:+919876543210"
+                    className="mt-1.5 block text-base font-medium text-white transition-colors hover:text-[#c084fc]"
+                  >
+                    +91 98765 43210
+                  </a>
                 </div>
               </div>
 
-              {/* About Text Content */}
-              <div className="lg:col-span-7">
-                <p className="eyebrow">03 / About Sanjeev</p>
-                <h2 className="display-type mt-3 text-3xl font-bold uppercase leading-tight sm:text-4xl lg:text-[2.6rem] xl:text-[3rem]">
-                  Turning concepts into clean, memorable, and print-ready reality.
-                </h2>
-
-                <div className="mt-4 space-y-2.5 text-sm leading-relaxed text-muted-foreground sm:text-base lg:text-[0.95rem]">
-                  <p>
-                    Hello! I am <span className="font-semibold text-foreground">Sanjeev</span>, a dedicated creative graphic designer. My core passion lies in crafting high-converting social media creatives, iconic logos, complete brand identities, eye-catching product packaging, and meticulous print-ready files.
-                  </p>
-                  <p>
-                    Whether you need a fresh visual system from scratch, an engaging Instagram carousel campaign, custom box dielines for retail manufacturing, or luxury printed marketing collateral, I combine design precision with strategic thinking to make your brand shine.
-                  </p>
-                </div>
-
-                {/* 3 Core Workflow Pillars */}
-                <div className="mt-6 grid grid-cols-1 border-t border-border sm:grid-cols-3 sm:divide-x sm:divide-border">
+              {/* Column 2: Social Links */}
+              <div>
+                <p className="font-mono text-xs uppercase tracking-wider text-white/45">Social</p>
+                <div className="mt-3 divide-y divide-white/10">
                   {[
-                    { title: "Digital First", sub: "Social posts, RGB visuals & high-res vector logos." },
-                    { title: "Print Master", sub: "CMYK, Pantone, bleed accuracy & dielines." },
-                    { title: "Brand Cohesion", sub: "Harmonious palettes & typography systems." },
-                  ].map((item) => (
-                    <div key={item.title} className="border-b border-border py-3 sm:border-b-0 sm:px-4 sm:first:pl-0 sm:last:pr-0">
-                      <span className="display-type block text-base font-bold uppercase text-foreground">{item.title}</span>
-                      <span className="mt-1 block text-xs leading-normal text-muted-foreground">{item.sub}</span>
-                    </div>
+                    { label: "Instagram", href: "https://instagram.com" },
+                    { label: "Behance", href: "https://behance.net" },
+                    { label: "LinkedIn", href: "https://linkedin.com" },
+                    { label: "GitHub", href: "https://github.com/sansanjee" },
+                  ].map((social) => (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-between py-2.5 text-sm font-medium text-white/85 transition-colors hover:text-[#c084fc]"
+                    >
+                      <span>{social.label}</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </a>
                   ))}
                 </div>
               </div>
 
-            </div>
-          </div>
-        </section>
-
-        {/* CONTACT SECTION - Compact & Sleek */}
-        <section id="contact" className="scroll-mt-20 bg-foreground text-background">
-          <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12">
-            <p className="display-type text-[11px] uppercase tracking-wider text-background/60">04 / Collaborate & Hire</p>
-            
-            <div className="mt-4 grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
-              <div className="lg:col-span-7">
-                <h2 className="display-type text-3xl font-bold uppercase leading-tight sm:text-4xl lg:text-5xl">
-                  Let’s bring your next project to life.
-                </h2>
-                <p className="mt-3 max-w-[48ch] text-xs leading-relaxed text-background/70 sm:text-sm">
-                  Available for select collaborations, commercial design projects, and high-impact visual commissions. Send over your goals and timeline.
-                </p>
-              </div>
-
-              <div className="lg:col-span-5">
-                <div className="border border-background/20 bg-background/5 p-4 sm:p-5">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="space-y-1 display-type text-xs text-background">
-                      <a
-                        href="mailto:sanjeevsanju281@gmail.com"
-                        className="flex items-center gap-2 text-background/85 hover:text-signal transition-colors"
-                      >
-                        <Mail className="size-3.5 shrink-0" />
-                        <span className="truncate">sanjeevsanju281@gmail.com</span>
-                      </a>
-                      <a
-                        href="tel:+919514644375"
-                        className="flex items-center gap-2 text-background/85 hover:text-signal transition-colors"
-                      >
-                        <Phone className="size-3.5 shrink-0" />
-                        <span>+919514644375</span>
-                      </a>
-                    </div>
-
-                    <Button
-                      asChild
-                      className="h-10 shrink-0 rounded-none bg-signal px-5 display-type text-xs uppercase text-foreground hover:bg-background"
-                    >
-                      <a href="mailto:sanjeevsanju281@gmail.com">
-                        Send Brief <ArrowUpRight className="ml-1 size-3.5" />
-                      </a>
-                    </Button>
-                  </div>
+              {/* Column 3: Attribution */}
+              <div className="flex flex-col justify-between md:items-end md:text-right">
+                <div>
+                  <p className="text-sm text-white/55">Designed and Developed</p>
+                  <p className="font-display mt-1 text-base font-semibold text-[#c084fc]">by Sanjeev</p>
                 </div>
+                <p className="mt-6 font-mono text-xs text-white/40">© 2026 Sanjeev</p>
               </div>
             </div>
           </div>
-        </section>
+        </footer>
       </main>
 
-      {/* FOOTER */}
-      <footer className="bg-foreground text-background">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-3 border-t border-background/15 px-4 py-5 display-type text-[11px] uppercase tracking-wider text-background/60 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
-          <span>© 2026 Sanjeev / Graphic Designer</span>
-          <div className="flex flex-wrap gap-5">
-            <a href="#top" className="transition-colors hover:text-background">
-              Back to top <CircleArrowUp className="ml-1 inline size-3.5" />
-            </a>
-            <a href="mailto:sanjeevsanju281@gmail.com" className="transition-colors hover:text-background">
-              sanjeevsanju281@gmail.com
-            </a>
-            <a href="tel:+919514644375" className="transition-colors hover:text-background">
-              +919514644375
-            </a>
+      {/* ================= PROJECT DETAIL MODAL ================= */}
+      {selectedProject && (
+        <div
+          onClick={() => setSelectedProject(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-[#120d18] p-6 shadow-[0_24px_80px_rgba(126,34,206,0.35)] sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedProject(null)}
+              aria-label="Close modal"
+              className="absolute right-4 top-4 rounded-full border border-white/15 p-2 text-white/70 transition-colors hover:border-[#c084fc] hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <span className="font-mono text-xs uppercase tracking-widest text-[#c084fc]">
+              {selectedProject.id} / {selectedProject.service} · {selectedProject.year}
+            </span>
+            <h3 className="font-display mt-2 text-2xl font-bold text-white sm:text-3xl">
+              {selectedProject.title}
+            </h3>
+
+            <div className="mt-5 aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b080c]">
+              <ProjectCardVisual project={selectedProject} />
+            </div>
+
+            <p className="mt-5 text-sm leading-relaxed text-white/70">{selectedProject.summary}</p>
+
+            <div className="mt-5">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-white/45">Deliverables</p>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {selectedProject.deliverables.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-[#c084fc]/35 bg-[#c084fc]/10 px-3 py-1 text-xs text-[#e9d5ff]"
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-      </footer>
+      )}
+
+      {/* ================= RESUME MODAL ================= */}
+      {resumeOpen && (
+        <div
+          onClick={() => setResumeOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg rounded-2xl border border-white/15 bg-[#120d18] p-6 shadow-2xl sm:p-8"
+          >
+            <button
+              type="button"
+              onClick={() => setResumeOpen(false)}
+              aria-label="Close resume"
+              className="absolute right-4 top-4 rounded-full border border-white/15 p-2 text-white/70 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <p className="font-mono text-xs uppercase tracking-widest text-[#c084fc]">Resume Summary</p>
+            <h3 className="font-display mt-2 text-2xl font-bold text-white">Sanjeev</h3>
+            <p className="text-sm text-white/60">Creative Graphic Designer &amp; AI Video Creator</p>
+            <div className="mt-5 space-y-3 border-t border-white/10 pt-4 text-sm text-white/75">
+              <p>
+                <strong className="text-white">Core Focus:</strong> Social Media Campaigns, Logo Design, Branding
+                Systems, Packaging Dielines, and AI Video Production.
+              </p>
+              <p>
+                <strong className="text-white">Toolkit:</strong> Adobe Photoshop, Illustrator, After Effects,
+                Premiere Pro, InDesign, Figma, Runway Gen-3, Kling AI, Midjourney.
+              </p>
+              <p>
+                <strong className="text-white">Contact:</strong> sanjeevsanju281@gmail.com
+              </p>
+            </div>
+            <div className="mt-6 flex justify-end">
+              <a
+                href="mailto:sanjeevsanju281@gmail.com?subject=Project%20Inquiry%20-%20Sanjeev"
+                className="inline-flex items-center gap-2 rounded-full bg-[#c084fc] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#0b080c] transition-transform hover:scale-105"
+              >
+                Hire Me <ArrowUpRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
 
-{/* Dynamic Visual Mockup Representation for Each Discipline */}
-function ProjectVisual({ visual }: { visual: PortfolioProject["visual"] }) {
-  if (visual === "social") {
+function ProjectCardVisual({ project }: { project: PortfolioProject }) {
+  if (project.visual === "video") {
     return (
-      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden">
-        {/* Social media carousel & feed preview cards */}
-        <div className="relative h-64 w-52 rotate-[-5deg] border-2 border-foreground bg-background p-4 shadow-xl">
-          <div className="flex items-center justify-between border-b border-border pb-2">
-            <div className="size-3 rounded-full bg-signal" />
-            <span className="display-type text-[9px] uppercase font-bold">@aura_fitness</span>
-            <span className="text-[9px]">•••</span>
-          </div>
-          <div className="mt-3 aspect-square bg-foreground text-background p-3 flex flex-col justify-between">
-            <span className="display-type text-xl font-bold uppercase leading-none">AURA STUDIO</span>
-            <div className="flex justify-between items-end">
-              <span className="display-type text-[8px] bg-signal text-foreground px-1 py-0.5 uppercase">Swipe 1/5 →</span>
-              <span className="size-4 bg-signal rounded-full" />
-            </div>
-          </div>
-          <div className="mt-2.5 flex items-center gap-1.5 display-type text-[9px] uppercase font-semibold">
-            <span>❤️ 1.4K</span>
-            <span>💬 280</span>
-          </div>
+      <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#1b1029] via-[#120c1a] to-[#0b080c] p-5">
+        <div className="flex items-center justify-between">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c084fc]/40 bg-[#c084fc]/15 px-2.5 py-0.5 font-mono text-[10px] uppercase text-[#e9d5ff]">
+            <Sparkles className="h-3 w-3" />
+            AI Video
+          </span>
+          <span className="font-mono text-[10px] text-white/50">4K · 60FPS</span>
         </div>
-
-        <div className="absolute right-6 bottom-8 h-48 w-40 rotate-[8deg] border-2 border-foreground bg-signal p-3 shadow-lg">
-          <div className="display-type text-xs font-bold uppercase text-foreground">STORY AD</div>
-          <div className="mt-4 border border-foreground/30 bg-background/80 p-2 display-type text-[10px] uppercase font-bold">
-            NEW DROP 2026
+        <div className="my-auto flex flex-col items-center justify-center gap-2">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#c084fc] text-[#0b080c] shadow-[0_0_25px_rgba(192,132,252,0.5)]">
+            <Film className="h-5 w-5" />
           </div>
-          <div className="mt-8 text-center bg-foreground text-background py-1.5 display-type text-[9px] uppercase font-bold">
-            Shop Now ↑
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (visual === "logo") {
-    return (
-      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden">
-        {/* Geometric logo construction diagram */}
-        <div className="relative size-60 border border-background/40 flex items-center justify-center">
-          <div className="absolute size-44 rounded-full border border-background/30" />
-          <div className="absolute size-32 rotate-45 border border-signal" />
-          <div className="relative z-10 flex flex-col items-center">
-            <span className="display-type text-7xl font-bold leading-none tracking-tighter text-background">
-              K<span className="text-signal">.</span>
-            </span>
-            <span className="display-type mt-2 text-[10px] uppercase tracking-[0.25em] text-background/80">
-              KANSO STUDIO
-            </span>
-          </div>
-          <div className="absolute -bottom-3 -right-3 bg-signal px-2 py-1 display-type text-[8px] uppercase font-bold text-foreground">
-            Vector Grid 1:1.618
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (visual === "branding") {
-    return (
-      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden">
-        {/* Branding identity spread & color swatches */}
-        <div className="relative h-64 w-52 rotate-[-4deg] border border-foreground bg-background p-4 shadow-lg">
-          <div className="display-type text-xs font-bold uppercase">VERVE</div>
-          <div className="mt-1 display-type text-[9px] uppercase text-muted-foreground">Brand Identity Guide</div>
-          
-          <div className="mt-4 grid grid-cols-3 gap-1.5">
-            <div className="h-10 bg-foreground" />
-            <div className="h-10 bg-signal" />
-            <div className="h-10 bg-studio-soft" />
-          </div>
-
-          <div className="mt-4 border-t border-border pt-2">
-            <span className="display-type text-[10px] font-bold block">Aa Bb Cc 123</span>
-            <span className="text-[8px] text-muted-foreground block mt-1">Typography & Visual System</span>
-          </div>
-        </div>
-
-        <div className="absolute right-4 top-10 h-36 w-44 rotate-[6deg] border border-foreground bg-foreground p-3 text-background shadow-md">
-          <span className="display-type text-xs font-bold uppercase text-signal">STATIONERY</span>
-          <div className="mt-3 border border-background/30 p-2 display-type text-[9px]">
-            Business Card Mockup
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (visual === "packaging") {
-    return (
-      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden">
-        {/* Product Box & Packaging Label Dieline Mockup */}
-        <div className="relative h-64 w-44 border-2 border-foreground bg-background p-3 shadow-2xl flex flex-col justify-between">
-          <div>
-            <div className="flex justify-between items-center border-b border-foreground pb-1.5">
-              <span className="display-type text-[9px] font-bold uppercase">NECTAR</span>
-              <span className="display-type text-[8px] bg-foreground text-background px-1">COLD BREW</span>
-            </div>
-            <div className="mt-4 border border-border bg-studio-soft/60 p-2 text-center">
-              <span className="display-type text-2xl font-bold block">12 FL OZ</span>
-              <span className="display-type text-[8px] uppercase text-muted-foreground">Organic Arabica</span>
-            </div>
-          </div>
-          <div className="border-t-2 border-foreground pt-2">
-            <span className="display-type text-[8px] uppercase font-bold block">Dieline Spec: Box-04</span>
-            <div className="mt-1 h-3 bg-signal w-full" />
-          </div>
-        </div>
-
-        <div className="absolute -right-4 bottom-10 h-40 w-32 rotate-[12deg] border-2 border-foreground bg-foreground p-3 text-background">
-          <span className="display-type text-[9px] uppercase font-bold text-signal">RETAIL POUCH</span>
-          <div className="mt-6 border border-background/30 p-1.5 text-center display-type text-[8px]">
-            Shelf Appeal
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // AI Video Creator Visual Spread
-  return (
-    <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden">
-      {/* Generative video frame & timeline UI */}
-      <div className="relative h-64 w-60 rotate-[-2deg] border-2 border-background/80 bg-foreground text-background p-4 shadow-xl flex flex-col justify-between">
-        <div className="flex justify-between items-center">
-          <span className="display-type text-[10px] font-bold text-signal uppercase">AI GEN // 05</span>
-          <span className="display-type text-[8px] border border-background/40 px-1.5 py-0.5">4K 60FPS</span>
-        </div>
-
-        <div className="my-3 flex-1 border border-background/25 bg-background/5 flex flex-col items-center justify-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-signal text-foreground">
-            <Video className="h-5 w-5" />
-          </div>
-          <span className="display-type text-[9px] uppercase tracking-wider text-background/80">
+          <span className="font-display text-xs uppercase tracking-widest text-white/80">
             Generative Motion Reel
           </span>
         </div>
-
-        <div className="space-y-1.5 border-t border-background/30 pt-2">
-          <div className="h-1.5 w-full bg-background/20 overflow-hidden">
-            <div className="h-full w-2/3 bg-signal" />
+        <div className="space-y-1.5">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-full w-2/3 rounded-full bg-[#c084fc]" />
           </div>
-          <div className="flex justify-between display-type text-[8px] uppercase text-background/70">
+          <div className="flex justify-between font-mono text-[9px] text-white/45">
             <span>00:14 / 00:30</span>
-            <span>AI Sync</span>
+            <span>AI SYNC</span>
           </div>
         </div>
       </div>
+    );
+  }
 
-      <div className="absolute right-4 top-8 h-36 w-32 rotate-[8deg] border border-background bg-signal p-3 text-foreground shadow-md flex flex-col justify-between">
-        <span className="display-type text-[9px] font-bold uppercase">PROMPT TO VIDEO</span>
-        <div className="border border-foreground p-1.5 text-center display-type text-[9px] font-bold uppercase">
-          RENDER READY
+  if (project.visual === "social") {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center gap-3 bg-gradient-to-br from-[#1d112b] to-[#0b080c] p-5">
+        <div className="h-32 w-24 -rotate-6 rounded-xl border border-white/15 bg-white/5 p-3 shadow-lg">
+          <span className="font-mono text-[9px] text-[#c084fc]">FEED 01</span>
+          <p className="font-display mt-3 text-sm font-bold leading-tight text-white">BOLD MOTION</p>
+        </div>
+        <div className="h-36 w-28 rotate-3 rounded-xl border border-[#c084fc]/50 bg-[#c084fc]/20 p-3 shadow-[0_0_30px_rgba(192,132,252,0.2)]">
+          <span className="font-mono text-[9px] text-white/80">CAROUSEL</span>
+          <p className="font-display mt-4 text-base font-bold leading-tight text-white">STOP THE SCROLL</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (project.visual === "logo") {
+    return (
+      <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-[#15101d] to-[#0b080c] p-5">
+        <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-[#c084fc]/40 bg-[#c084fc]/10 shadow-[0_0_40px_rgba(192,132,252,0.18)]">
+          <div className="h-12 w-12 rotate-45 border-4 border-[#c084fc]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (project.visual === "branding") {
+    return (
+      <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#181122] to-[#0b080c] p-5">
+        <div className="flex gap-2">
+          <span className="h-6 w-6 rounded-full bg-[#c084fc]" />
+          <span className="h-6 w-6 rounded-full bg-white" />
+          <span className="h-6 w-6 rounded-full border border-white/25 bg-[#120d18]" />
+        </div>
+        <div>
+          <p className="font-display text-2xl font-bold tracking-tight text-white">Aa Bb Cc</p>
+          <p className="font-mono text-[10px] uppercase tracking-widest text-white/50">
+            Visual Identity System
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-[#191024] to-[#0b080c] p-5">
+      <div className="flex h-32 w-28 flex-col justify-between rounded-xl border border-white/20 bg-white/5 p-3">
+        <Layers3 className="h-4 w-4 text-[#c084fc]" />
+        <div>
+          <p className="font-display text-xs font-bold uppercase text-white">Botanica</p>
+          <p className="font-mono text-[9px] text-white/50">Box Dieline</p>
         </div>
       </div>
     </div>
