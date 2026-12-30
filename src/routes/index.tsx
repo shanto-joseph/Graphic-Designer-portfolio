@@ -439,7 +439,7 @@ function HomePage() {
                 style={{
                   transform: `translate3d(${mouseNorm.x * 16}px, ${mouseNorm.y * 12}px, 0)`,
                 }}
-                className="animate-pulse-violet absolute h-[340px] w-[340px] rounded-full bg-[#7e22ce]/40 blur-[110px] sm:h-[460px] sm:w-[460px]"
+                className="absolute h-[340px] w-[340px] rounded-full bg-[#7e22ce]/40 blur-[110px] sm:h-[460px] sm:w-[460px]"
               />
 
               {/* Real-Time 3D GLB Character (Hero -> About Me) */}

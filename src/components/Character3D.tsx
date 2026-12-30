@@ -48,6 +48,7 @@ export function Character3D({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
+    container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
     // Studio Lighting + Purple Rim Lights
@@ -75,6 +76,63 @@ export function Character3D({
 
     const pivot = new THREE.Group();
     scene.add(pivot);
+
+    // Shared uniforms so ONLY the head/neck vertices rotate toward the mouse cursor
+    const headUniforms = {
+      uHeadYaw: { value: 0 },
+      uHeadPitch: { value: 0 },
+      uNeckLowY: { value: -0.14 },
+      uNeckHighY: { value: 0.02 },
+      uNeckPivotY: { value: -0.06 },
+    };
+
+    const applyHeadOnlyShader = (material: THREE.Material) => {
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uHeadYaw = headUniforms.uHeadYaw;
+        shader.uniforms.uHeadPitch = headUniforms.uHeadPitch;
+        shader.uniforms.uNeckLowY = headUniforms.uNeckLowY;
+        shader.uniforms.uNeckHighY = headUniforms.uNeckHighY;
+        shader.uniforms.uNeckPivotY = headUniforms.uNeckPivotY;
+
+        shader.vertexShader =
+          `
+          uniform float uHeadYaw;
+          uniform float uHeadPitch;
+          uniform float uNeckLowY;
+          uniform float uNeckHighY;
+          uniform float uNeckPivotY;
+
+          vec3 rotateHeadVec(vec3 v, float yaw, float pitch) {
+            float cp = cos(pitch);
+            float sp = sin(pitch);
+            vec3 vp = vec3(v.x, v.y * cp - v.z * sp, v.y * sp + v.z * cp);
+            float cy = cos(yaw);
+            float sy = sin(yaw);
+            return vec3(vp.x * cy + vp.z * sy, vp.y, -vp.x * sy + vp.z * cy);
+          }
+        ` + shader.vertexShader;
+
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <beginnormal_vertex>",
+          `
+          #include <beginnormal_vertex>
+          float headWeightN = smoothstep(uNeckLowY, uNeckHighY, position.y);
+          objectNormal = normalize(rotateHeadVec(objectNormal, uHeadYaw * headWeightN, uHeadPitch * headWeightN));
+          `,
+        );
+
+        shader.vertexShader = shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          `
+          #include <begin_vertex>
+          float headWeightV = smoothstep(uNeckLowY, uNeckHighY, position.y);
+          vec3 neckOffset = vec3(0.0, uNeckPivotY, 0.0);
+          transformed = rotateHeadVec(transformed - neckOffset, uHeadYaw * headWeightV, uHeadPitch * headWeightV) + neckOffset;
+          `,
+        );
+      };
+      material.needsUpdate = true;
+    };
 
     let mixer: THREE.AnimationMixer | null = null;
     let headBone: THREE.Object3D | null = null;
@@ -104,6 +162,11 @@ export function Character3D({
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, -center.y * scale - 0.05, -center.z * scale);
 
+        // Calibrate neck thresholds in local mesh space
+        headUniforms.uNeckLowY.value = box.min.y / scale + (size.y / scale) * 0.36;
+        headUniforms.uNeckHighY.value = box.min.y / scale + (size.y / scale) * 0.52;
+        headUniforms.uNeckPivotY.value = box.min.y / scale + (size.y / scale) * 0.44;
+
         model.traverse((obj) => {
           if (
             !headBone &&
@@ -111,6 +174,14 @@ export function Character3D({
             /^(head|mixamorighead|neck)$/i.test(obj.name.trim())
           ) {
             headBone = obj;
+          }
+          if (!headBone && (obj as THREE.Mesh).isMesh) {
+            const mesh = obj as THREE.Mesh;
+            if (Array.isArray(mesh.material)) {
+              mesh.material.forEach(applyHeadOnlyShader);
+            } else if (mesh.material) {
+              applyHeadOnlyShader(mesh.material);
+            }
           }
         });
 
@@ -145,8 +216,9 @@ export function Character3D({
 
     const clock = new THREE.Clock();
     let rafId = 0;
-    let currentYaw = 0;
-    let currentPitch = 0;
+    let currentHeadYaw = 0;
+    let currentHeadPitch = 0;
+    let currentScrollYaw = 0;
 
     const animate = () => {
       rafId = window.requestAnimationFrame(animate);
@@ -158,20 +230,26 @@ export function Character3D({
       }
 
       const { mouseX: mx, mouseY: my, scrollYaw: sy } = targetRef.current;
-      const targetYaw = mx * 0.42 + sy;
-      const targetPitch = my * 0.22;
 
-      currentYaw += (targetYaw - currentYaw) * 0.08;
-      currentPitch += (targetPitch - currentPitch) * 0.08;
+      // Only the head tracks the mouse cursor; shoulders & body stay still!
+      const targetHeadYaw = mx * 0.45;
+      const targetHeadPitch = my * 0.24;
 
-      pivot.rotation.y = currentYaw;
-      pivot.rotation.x = currentPitch;
-      pivot.position.y = Math.sin(elapsed * 1.7) * 0.045;
+      currentHeadYaw += (targetHeadYaw - currentHeadYaw) * 0.09;
+      currentHeadPitch += (targetHeadPitch - currentHeadPitch) * 0.09;
+      currentScrollYaw += (sy - currentScrollYaw) * 0.08;
 
       if (headBone) {
-        headBone.rotation.y = mx * 0.22;
-        headBone.rotation.x = my * 0.14;
+        headBone.rotation.y = currentHeadYaw;
+        headBone.rotation.x = currentHeadPitch;
+      } else {
+        headUniforms.uHeadYaw.value = currentHeadYaw;
+        headUniforms.uHeadPitch.value = currentHeadPitch;
       }
+
+      // Body only turns gently on scroll toward About Me, never on mouse move
+      pivot.rotation.y = currentScrollYaw;
+      pivot.position.y = Math.sin(elapsed * 1.7) * 0.035;
 
       renderer.render(scene, camera);
     };
