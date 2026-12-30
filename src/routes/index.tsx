@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { Character3D } from "@/components/Character3D";
+
 type ProjectCategory = "social" | "logo" | "branding" | "packaging" | "video";
 
 type PortfolioProject = {
@@ -111,14 +113,14 @@ const careerTimeline = [
   {
     role: "Graphic & Social Designer",
     company: "Creative Studio & Agencies",
-    year: "2021",
+    year: "2025",
     description:
       "Crafted high-converting social media campaigns, vector logos, and brand visuals for fast-growing lifestyle, food, and tech brands.",
   },
   {
-    role: "Brand & Packaging Lead",
+    role: "Brand & Packaging Designer",
     company: "Identity & Retail Systems",
-    year: "2023",
+    year: "2026",
     description:
       "Led end-to-end brand identity systems, custom packaging dielines, bottle & box labels, and editorial design guidelines.",
   },
@@ -134,13 +136,9 @@ const careerTimeline = [
 const techStackSpheres = [
   { label: "Ps", name: "Photoshop", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0s", accent: false },
   { label: "Ai", name: "Illustrator", size: "h-28 w-28 sm:h-32 sm:w-32", delay: "0.4s", accent: true },
-  { label: "Ae", name: "After Effects", size: "h-20 w-20 sm:h-24 sm:w-24", delay: "0.8s", accent: false },
-  { label: "Pr", name: "Premiere Pro", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "1.2s", accent: false },
-  { label: "Figma", name: "Figma", size: "h-28 w-28 sm:h-32 sm:w-32", delay: "0.3s", accent: false },
-  { label: "Runway", name: "Runway AI", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0.9s", accent: true },
-  { label: "Kling", name: "Kling AI", size: "h-20 w-20 sm:h-24 sm:w-24", delay: "1.4s", accent: false },
-  { label: "MJ", name: "Midjourney", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0.6s", accent: false },
-  { label: "Id", name: "InDesign", size: "h-20 w-20 sm:h-24 sm:w-24", delay: "1.1s", accent: false },
+  { label: "Id", name: "InDesign", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0.8s", accent: false },
+  { label: "CapCut", name: "CapCut", size: "h-28 w-28 sm:h-32 sm:w-32", delay: "0.3s", accent: true },
+  { label: "Kling", name: "Kling AI", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "1.0s", accent: false },
 ];
 
 export const Route = createFileRoute("/")({
@@ -172,34 +170,12 @@ function HomePage() {
   const [selectedProject, setSelectedProject] = useState<PortfolioProject | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mouseTilt, setMouseTilt] = useState({ x: 0, y: 0 });
-  const [activePose, setActivePose] = useState<"front" | "left" | "right" | "down">("front");
+  const [mouseNorm, setMouseNorm] = useState({ x: 0, y: 0 });
   const [scrollP, setScrollP] = useState(0);
   const [isDesktop, setIsDesktop] = useState(true);
   const stageRef = useRef<HTMLDivElement>(null);
-  const lastMouseTimeRef = useRef<number>(0);
 
   const roles = ["GRAPHIC DESIGNER", "AI VIDEO CREATOR"];
-
-  // Subtle idle head-turn glances when mouse is still (using real rendered character poses)
-  useEffect(() => {
-    const glanceInterval = window.setInterval(() => {
-      if (Date.now() - lastMouseTimeRef.current < 2200) return;
-      const poses: Array<"front" | "left" | "right" | "down"> = [
-        "front",
-        "left",
-        "front",
-        "right",
-        "down",
-        "front",
-      ];
-      setActivePose((prev) => {
-        const idx = poses.indexOf(prev);
-        return poses[(idx + 1) % poses.length];
-      });
-    }, 2400);
-    return () => window.clearInterval(glanceInterval);
-  }, []);
 
   // Track viewport size for responsive scroll choreography
   useEffect(() => {
@@ -272,22 +248,11 @@ function HomePage() {
     return () => window.clearInterval(interval);
   }, [roles.length]);
 
-  // Global mouse parallax + natural pose switching across Hero
+  // Global mouse tracking for real-time 3D character rotation
   const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    lastMouseTimeRef.current = Date.now();
-    const nx = e.clientX / window.innerWidth - 0.5;
-    const ny = e.clientY / window.innerHeight - 0.5;
-    setMouseTilt({ x: nx * 16, y: ny * -12 });
-
-    if (ny > 0.18) {
-      setActivePose("down");
-    } else if (nx < -0.14) {
-      setActivePose("left");
-    } else if (nx > 0.14) {
-      setActivePose("right");
-    } else {
-      setActivePose("front");
-    }
+    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+    setMouseNorm({ x: nx, y: ny });
   };
 
   // Helper for piecewise linear interpolation
@@ -324,7 +289,7 @@ function HomePage() {
   // Portrait fades out cleanly after About Me (p = 0.55 -> 0.72) so it never overlaps What I Do
   const charOpacity =
     clampedP <= 0.55 ? 1 : Math.max(0, 1 - (clampedP - 0.55) / 0.16);
-  const displayPose = clampedP >= 0.24 ? "right" : activePose;
+  const scrollYaw = isDesktop ? lerp(0, 0.45, Math.min(1, clampedP / 0.48)) : 0;
 
   // Hero text fades smoothly on scroll
   const heroTextOpacity = Math.max(0, 1 - clampedP / 0.24);
@@ -477,37 +442,19 @@ function HomePage() {
               {/* Dynamic Purple Ambient Rim Glow */}
               <div
                 style={{
-                  transform: `translate3d(${mouseTilt.x * 1.6}px, ${mouseTilt.y * -1.6}px, 0)`,
+                  transform: `translate3d(${mouseNorm.x * 16}px, ${mouseNorm.y * 12}px, 0)`,
                 }}
                 className="animate-pulse-violet absolute h-[340px] w-[340px] rounded-full bg-[#7e22ce]/40 blur-[110px] sm:h-[460px] sm:w-[460px]"
               />
 
-              {/* Breathing + Cursor-Tracking 3D Character Portrait (Hero -> About Me only) */}
-              <div
-                style={{
-                  transform: `perspective(1000px) rotateY(${charRotateY}deg) rotateX(${mouseTilt.y}deg)`,
-                  transformStyle: "preserve-3d",
-                  transition: "transform 160ms ease-out",
-                }}
-                className="relative flex items-center justify-center"
-              >
-                <div className="animate-float-character relative h-[320px] w-[320px] sm:h-[410px] sm:w-[410px] lg:h-[470px] lg:w-[470px]">
-                  {[
-                    { key: "front" as const, src: "/char-front.jpg" },
-                    { key: "left" as const, src: "/char-left.jpg" },
-                    { key: "right" as const, src: "/char-right.jpg" },
-                    { key: "down" as const, src: "/char-down.jpg" },
-                  ].map((pose) => (
-                    <img
-                      key={pose.key}
-                      src={pose.src}
-                      alt={`Sanjeev 3D Character (${pose.key})`}
-                      className={`absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-300 [mask-image:radial-gradient(ellipse_66%_72%_at_50%_46%,black_44%,rgba(0,0,0,0.55)_63%,transparent_84%)] ${
-                        displayPose === pose.key ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-                  ))}
-                </div>
+              {/* Real-Time 3D GLB Character (Hero -> About Me) */}
+              <div className="relative flex items-center justify-center">
+                <Character3D
+                  mouseX={mouseNorm.x}
+                  mouseY={mouseNorm.y}
+                  scrollYaw={scrollYaw}
+                  className="h-[360px] w-[360px] sm:h-[460px] sm:w-[460px] lg:h-[540px] lg:w-[540px]"
+                />
               </div>
             </div>
           )}
@@ -584,8 +531,8 @@ function HomePage() {
                 </h2>
                 <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
                   <div>
-                    <span className="font-display text-2xl font-bold text-white sm:text-3xl">4+</span>
-                    <p className="mt-1 text-xs text-white/50">Years Experience</p>
+                    <span className="font-display text-2xl font-bold text-white sm:text-3xl">1+</span>
+                    <p className="mt-1 text-xs text-white/50">Year Experience</p>
                   </div>
                   <div>
                     <span className="font-display text-2xl font-bold text-[#c084fc] sm:text-3xl">120+</span>
