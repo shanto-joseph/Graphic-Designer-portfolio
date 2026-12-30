@@ -281,11 +281,6 @@ function HomePage() {
     : clampedP < 0.45
       ? lerp(0.86, 0.62, clampedP / 0.45)
       : 0.6;
-  const charRotateY = isDesktop
-    ? (clampedP < 0.48
-        ? lerp(0, 14, clampedP / 0.48)
-        : lerp(14, -8, (clampedP - 0.48) / 0.42)) + mouseTilt.x
-    : mouseTilt.x * 0.6;
   // Portrait fades out cleanly after About Me (p = 0.55 -> 0.72) so it never overlaps What I Do
   const charOpacity =
     clampedP <= 0.55 ? 1 : Math.max(0, 1 - (clampedP - 0.55) / 0.16);
