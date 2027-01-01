@@ -254,9 +254,9 @@ export function Character3D({
         headUniforms.uHeadPitch.value = currentHeadPitch;
       }
 
-      // Body only turns gently on scroll toward About Me, never on mouse move
+      // Body only turns gently on scroll toward About Me; keep character stable (no floating bob)
       pivot.rotation.y = currentScrollYaw;
-      pivot.position.y = Math.sin(elapsed * 1.7) * 0.035;
+      pivot.position.y = 0;
 
       renderer.render(scene, camera);
     };

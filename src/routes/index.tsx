@@ -4,12 +4,10 @@ import {
   ChevronDown,
   FileText,
   Film,
-  Instagram,
   Linkedin,
   Mail,
   Menu,
   Palette,
-  Phone,
   Play,
   Sparkles,
   Video,
@@ -299,17 +297,17 @@ function HomePage() {
       ? lerp(0, -18, (clampedP - 0.96) / 0.22)
       : lerp(0, 2, Math.min(1, clampedP / 0.5))
     : clampedP < 0.45
-      ? lerp(-4, -22, clampedP / 0.45)
+      ? lerp(-14, -26, clampedP / 0.45)
       : clampedP > 0.95
-        ? lerp(-22, -40, (clampedP - 0.95) / 0.22)
-        : -22;
+        ? lerp(-26, -42, (clampedP - 0.95) / 0.22)
+        : -26;
   const charScale = isDesktop
     ? clampedP < 0.48
       ? lerp(1.06, 0.94, clampedP / 0.48)
       : lerp(0.94, 0.84, (clampedP - 0.48) / 0.42)
     : clampedP < 0.45
-      ? lerp(0.86, 0.62, clampedP / 0.45)
-      : 0.6;
+      ? lerp(0.76, 0.54, clampedP / 0.45)
+      : 0.54;
   // Portrait fades out cleanly after About Me (p = 0.55 -> 0.72) so it never overlaps What I Do
   const charOpacity =
     clampedP <= 0.55 ? 1 : Math.max(0, 1 - (clampedP - 0.55) / 0.16);
@@ -432,20 +430,31 @@ function HomePage() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="border-t border-white/10 bg-[#0b080c]/95 px-5 py-4 sm:hidden">
+          <div className="border-t border-white/10 bg-[#0b080c]/95 px-5 py-5 backdrop-blur-lg sm:hidden">
             <div className="flex flex-col gap-3 text-xs font-medium tracking-[0.2em] uppercase text-white/85">
-              <a href="#about" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-[#c084fc]">
+              <a href="#about" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-[#c084fc]">
                 About
               </a>
-              <a href="#services" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-[#c084fc]">
+              <a href="#services" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-[#c084fc]">
                 What I Do
               </a>
-              <a href="#work" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-[#c084fc]">
+              <a href="#work" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-[#c084fc]">
                 Work
               </a>
-              <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="py-1 hover:text-[#c084fc]">
+              <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="py-1.5 hover:text-[#c084fc]">
                 Contact
               </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setResumeOpen(true);
+                }}
+                className="mt-2 inline-flex w-fit items-center gap-2 rounded-full border border-[#c084fc]/50 bg-[#c084fc]/15 px-4 py-2 font-mono text-[11px] tracking-[0.18em] uppercase text-white"
+              >
+                <span>Resume</span>
+                <FileText className="h-3.5 w-3.5 text-[#c084fc]" />
+              </button>
             </div>
           </div>
         )}
@@ -453,15 +462,6 @@ function HomePage() {
 
       {/* ================= FIXED BOTTOM-LEFT SOCIAL RAIL ================= */}
       <aside className="fixed bottom-8 left-6 z-30 hidden flex-col items-center gap-5 lg:flex">
-        <a
-          href="https://instagram.com"
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Instagram"
-          className="text-white/55 transition-all hover:-translate-y-0.5 hover:text-[#c084fc]"
-        >
-          <Instagram className="h-4 w-4" />
-        </a>
         <a
           href="https://linkedin.com"
           target="_blank"
@@ -477,13 +477,6 @@ function HomePage() {
           className="text-white/55 transition-all hover:-translate-y-0.5 hover:text-[#c084fc]"
         >
           <Mail className="h-4 w-4" />
-        </a>
-        <a
-          href="tel:+919876543210"
-          aria-label="Phone"
-          className="text-white/55 transition-all hover:-translate-y-0.5 hover:text-[#c084fc]"
-        >
-          <Phone className="h-4 w-4" />
         </a>
       </aside>
 
@@ -536,7 +529,7 @@ function HomePage() {
                 opacity: heroTextOpacity,
                 transform: `translateY(${heroTextShift}px)`,
               }}
-              className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-8 pt-64 lg:grid-cols-12 lg:items-center lg:pt-0"
+              className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-end gap-5 pt-72 pb-8 lg:grid-cols-12 lg:items-center lg:gap-8 lg:pt-0 lg:pb-0"
             >
               {/* Left Intro */}
               <div className="text-center lg:col-span-4 lg:text-left">
@@ -584,8 +577,8 @@ function HomePage() {
           </section>
 
           {/* ================= 02. ABOUT ME SECTION ================= */}
-          <section id="about" className="relative z-20 flex min-h-screen items-center border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16">
-            <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-12 pt-52 lg:grid-cols-12 lg:pt-0">
+          <section id="about" className="relative z-20 flex min-h-screen items-center border-t border-white/5 px-5 py-16 sm:px-8 lg:px-16 lg:py-24">
+            <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-8 pt-60 text-center lg:grid-cols-12 lg:gap-12 lg:pt-0 lg:text-left">
               {/* Left Spacer (Character glides here on scroll!) */}
               <div className="hidden lg:col-span-5 lg:block" />
 
@@ -618,30 +611,77 @@ function HomePage() {
           </section>
 
           {/* ================= 03. WHAT I DO SECTION ================= */}
-          <section id="services" className="relative z-20 flex min-h-screen items-center border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16">
+          <section id="services" className="relative z-20 flex min-h-screen items-center border-t border-white/5 px-5 py-16 sm:px-8 lg:px-16 lg:py-24">
             <div className="mx-auto grid w-full max-w-[1280px] grid-cols-1 items-center gap-10 lg:grid-cols-12">
               {/* Left Giant Title */}
-              <div className="lg:col-span-3">
+              <div className="text-center lg:col-span-3 lg:text-left">
                 <h2 className="font-display text-5xl font-bold leading-[0.95] tracking-tight uppercase text-white sm:text-6xl lg:text-7xl">
                   WHAT <br />I <span className="text-[#c084fc]">DO</span>
                 </h2>
-                <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/60">
+                <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/60 lg:mx-0 lg:mt-5">
                   From static brand identities to generative AI motion films—click a discipline to explore tools
                   &amp; deliverables.
                 </p>
               </div>
 
-              {/* Center Desk & iMac Character (Only in What I Do) */}
-              <div className="relative flex items-center justify-center overflow-visible lg:col-span-4">
+              {/* Center Desk & iMac Character + Floating Tool Logos */}
+              <div className="relative flex items-center justify-center overflow-visible py-4 lg:col-span-4 lg:py-0">
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 rounded-full bg-[#9333ea]/30 blur-[100px]"
                 />
-                <img
-                  src="/char-desk.png"
-                  alt="Sanjeev working at studio desk"
-                  className="animate-float-character relative h-auto w-[480px] max-w-none drop-shadow-[0_28px_65px_rgba(0,0,0,0.85)] sm:w-[640px] lg:w-[760px] xl:w-[860px]"
-                />
+                <div className="relative flex items-center justify-center">
+                  <img
+                    src="/char-desk.png"
+                    alt="Sanjeev working at studio desk"
+                    className="relative h-auto w-[330px] max-w-none drop-shadow-[0_28px_65px_rgba(0,0,0,0.85)] sm:w-[540px] lg:w-[760px] xl:w-[860px]"
+                  />
+
+                  {/* Floating Photoshop Logo (Cleanly above character's cap, zero overlap) */}
+                  <div
+                    style={{ animation: "float-orb 5.2s ease-in-out infinite", animationDelay: "0s" }}
+                    title="Adobe Photoshop"
+                    className="pointer-events-none absolute -top-[7%] left-[29%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#31A8FF] bg-[#001E36]/95 shadow-[0_8px_24px_rgba(49,168,255,0.45)] backdrop-blur-md sm:h-11 sm:w-11"
+                  >
+                    <span className="font-display text-sm font-extrabold tracking-tight text-[#31A8FF] sm:text-base">
+                      Ps
+                    </span>
+                  </div>
+
+                  {/* Floating Illustrator Logo (Cleanly above iMac, zero overlap) */}
+                  <div
+                    style={{ animation: "float-orb 5.8s ease-in-out infinite", animationDelay: "0.7s" }}
+                    title="Adobe Illustrator"
+                    className="pointer-events-none absolute -top-[1%] left-[58%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#FF9A00] bg-[#330000]/95 shadow-[0_8px_24px_rgba(255,154,0,0.45)] backdrop-blur-md sm:h-11 sm:w-11"
+                  >
+                    <span className="font-display text-sm font-extrabold tracking-tight text-[#FF9A00] sm:text-base">
+                      Ai
+                    </span>
+                  </div>
+
+                  {/* Floating InDesign Logo (Beside character on left, zero overlap) */}
+                  <div
+                    style={{ animation: "float-orb 6.2s ease-in-out infinite", animationDelay: "1.2s" }}
+                    title="Adobe InDesign"
+                    className="pointer-events-none absolute left-[20%] top-[36%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#FF3366] bg-[#49021F]/95 shadow-[0_8px_24px_rgba(255,51,102,0.45)] backdrop-blur-md sm:h-11 sm:w-11"
+                  >
+                    <span className="font-display text-sm font-extrabold tracking-tight text-[#FF3366] sm:text-base">
+                      Id
+                    </span>
+                  </div>
+
+                  {/* Floating CapCut Logo (Under iMac/desk in open space, zero overlap) */}
+                  <div
+                    style={{ animation: "float-orb 5.5s ease-in-out infinite", animationDelay: "0.4s" }}
+                    title="CapCut"
+                    className="pointer-events-none absolute left-[62%] top-[67%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-[#0b080c]/95 shadow-[0_8px_24px_rgba(255,255,255,0.22)] backdrop-blur-md sm:h-11 sm:w-11"
+                  >
+                    <svg viewBox="0 0 32 32" className="h-5 w-5 text-white sm:h-6 sm:w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M7 9l15 7-15 7V9z" />
+                      <path d="M22 9v14" />
+                    </svg>
+                  </div>
+                </div>
               </div>
 
               {/* Right Corner-Bracket Dashed Cards (Matches 00:16 - 00:20 of reference) */}
@@ -1007,7 +1047,7 @@ function HomePage() {
                     if (dragStateRef.current.moved) return;
                     setSelectedProject(project);
                   }}
-                  className="group relative aspect-[4/5] w-[270px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#120d18] transition-all duration-300 hover:border-[#c084fc]/60 sm:w-[310px] lg:w-[340px]"
+                  className="group relative aspect-[4/5] w-[240px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#120d18] transition-all duration-300 hover:border-[#c084fc]/60 sm:w-[300px] lg:w-[340px]"
                 >
                   {/* Visual Background */}
                   <div className="absolute inset-0">
@@ -1103,17 +1143,8 @@ function HomePage() {
             </h2>
 
             <div className="mt-12 grid grid-cols-1 gap-10 md:grid-cols-3">
-              {/* Column 1: Direct Inquiry & Phone */}
+              {/* Column 1: Direct Inquiry */}
               <div className="space-y-6">
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-wider text-white/45">Phone</p>
-                  <a
-                    href="tel:+919876543210"
-                    className="mt-1.5 block text-base font-medium text-white transition-colors hover:text-[#c084fc]"
-                  >
-                    +91 98765 43210
-                  </a>
-                </div>
                 <div>
                   <p className="font-mono text-xs uppercase tracking-wider text-white/45">Start a Project</p>
                   <a

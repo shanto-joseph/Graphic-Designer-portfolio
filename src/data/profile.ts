@@ -3,13 +3,9 @@ export const profileData = {
   name: "SANJEEV",
   roles: ["GRAPHIC DESIGNER", "AI VIDEO CREATOR"],
   email: "sanjeevsanju281@gmail.com",
-  phone: "+91 98765 43210",
-  phoneHref: "tel:+919876543210",
   socials: [
-    { label: "Instagram", href: "https://instagram.com" },
     { label: "Behance", href: "https://behance.net" },
     { label: "LinkedIn", href: "https://linkedin.com" },
-    { label: "GitHub", href: "https://github.com/sansanjee" },
   ],
   designSkills: [
     "Photoshop",
