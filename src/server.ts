@@ -47,6 +47,17 @@ function isH3SwallowedErrorBody(body: string): boolean {
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      // Ensure Cloudflare Pages / Workers runtime env bindings are available via process.env
+      if (env && typeof env === "object") {
+        const proc = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process;
+        if (proc?.env) {
+          for (const [key, val] of Object.entries(env as Record<string, unknown>)) {
+            if (typeof val === "string" && !proc.env[key]) {
+              proc.env[key] = val;
+            }
+          }
+        }
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

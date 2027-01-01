@@ -31,17 +31,17 @@ import { getCloudinaryPosters } from "@/lib/cloudinary";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Sanjeev — Graphic Designer & AI Video Creator" },
+      { title: "Sanjeev — Creative Graphic Designer & AI Video Creator" },
       {
         name: "description",
         content:
-          "Sanjeev is a creative graphic designer and AI video creator specializing in Social Media, Logo Design, Branding, Packaging, and AI Video Production.",
+          "Portfolio of Sanjeev, a Creative Graphic Designer and AI Video Creator specializing in Social Media Posters, Logo Design, Company Branding, and AI Video Production.",
       },
-      { property: "og:title", content: "Sanjeev — Graphic Designer & AI Video Creator" },
+      { property: "og:title", content: "Sanjeev — Creative Graphic Designer & AI Video Creator" },
       {
         property: "og:description",
         content:
-          "Creative graphic design and AI video production by Sanjeev: Social Media Posts, Logos, Branding Systems, Packaging, and AI Reels.",
+          "Creative graphic design and AI video production by Sanjeev: Social Media Posters, Logos, Brand Manuals, and AI Reels.",
       },
     ],
   }),

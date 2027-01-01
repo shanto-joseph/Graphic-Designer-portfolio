@@ -77,14 +77,43 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Sanjeev - Graphic Designer | Social Media, Logo, Branding, Packaging & AI Video" },
-      { name: "description", content: "Sanjeev is a creative graphic designer specializing in Social Media Posts, Logo Design, Branding Systems, Packaging Design, and AI Video Creation." },
+      { title: "Sanjeev — Creative Graphic Designer & AI Video Creator" },
+      {
+        name: "description",
+        content:
+          "Portfolio of Sanjeev, a Creative Graphic Designer and AI Video Creator specializing in Social Media Posters, Logo Design, Company Branding, and AI Video Production.",
+      },
+      {
+        name: "keywords",
+        content:
+          "Sanjeev, Graphic Designer, AI Video Creator, Social Media Poster Design, Logo Design, Company Branding, Brand Manual, Photoshop, Illustrator, InDesign, CapCut, Kling AI",
+      },
       { name: "author", content: "Sanjeev" },
-      { property: "og:title", content: "Sanjeev - Graphic Designer" },
-      { property: "og:description", content: "Specialist in Social Media Posts, Logo Design, Branding Systems, Packaging Design, and AI Video Creation by Sanjeev." },
+      { name: "robots", content: "index, follow" },
+      { name: "theme-color", content: "#0b080c" },
+      { property: "og:site_name", content: "Sanjeev Design Portfolio" },
+      { property: "og:title", content: "Sanjeev — Creative Graphic Designer & AI Video Creator" },
+      {
+        property: "og:description",
+        content:
+          "Creative graphic design and AI video production by Sanjeev: Social Media Posters, Logos, Brand Manuals, and AI Reels.",
+      },
       { property: "og:type", content: "website" },
+      {
+        property: "og:image",
+        content: "https://res.cloudinary.com/scszz2vx/image/upload/f_auto,q_auto,w_1200/v1798805317/site_char_desk.png",
+      },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Sanjeev — Creative Graphic Designer & AI Video Creator" },
+      {
+        name: "twitter:description",
+        content:
+          "Social Media Posters, Logo Design, Company Branding, and AI Video Creation by Sanjeev.",
+      },
+      {
+        name: "twitter:image",
+        content: "https://res.cloudinary.com/scszz2vx/image/upload/f_auto,q_auto,w_1200/v1798805317/site_char_desk.png",
+      },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -95,6 +124,34 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: "Sanjeev",
+          jobTitle: "Creative Graphic Designer & AI Video Creator",
+          email: "mailto:sanjeevsanju281@gmail.com",
+          image: "https://res.cloudinary.com/scszz2vx/image/upload/f_auto,q_auto,w_1200/v1798805317/site_char_desk.png",
+          knowsAbout: [
+            "Graphic Design",
+            "Social Media Poster Design",
+            "Logo Design",
+            "Company Branding",
+            "AI Video Creation",
+            "Adobe Photoshop",
+            "Adobe Illustrator",
+            "Adobe InDesign",
+            "CapCut",
+            "Kling AI",
+          ],
+          sameAs: ["https://behance.net", "https://linkedin.com"],
+        }),
+      },
     ],
   }),
   shellComponent: RootShell,
