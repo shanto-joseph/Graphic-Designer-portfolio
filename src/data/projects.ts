@@ -12,6 +12,8 @@ export type PortfolioProject = {
   visual: ProjectCategory;
   thumbUrl?: string;
   fullUrl?: string;
+  galleryUrls?: string[];
+  galleryAspect?: "landscape" | "portrait";
 };
 
 export const workFilterTabs: Array<{ key: "all" | ProjectCategory; label: string }> = [

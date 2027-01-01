@@ -52,7 +52,11 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-  const cloudinaryPosters = Route.useLoaderData();
+  const {
+    posters: cloudinaryPosters,
+    logos: cloudinaryLogos,
+    brandings: cloudinaryBrandings,
+  } = Route.useLoaderData();
   const [showLoader, setShowLoader] = useState(true);
   const [loaderPercent, setLoaderPercent] = useState(0);
   const [roleIndex, setRoleIndex] = useState(0);
@@ -72,6 +76,8 @@ function HomePage() {
   const workCarouselRef = useRef<HTMLDivElement>(null);
   const workPausedRef = useRef(false);
   const dragStateRef = useRef({ isDown: false, startX: 0, scrollLeft: 0, moved: false });
+  const brandScrollRef = useRef<HTMLDivElement>(null);
+  const brandScrollPausedRef = useRef(false);
 
   const handleWorkMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = workCarouselRef.current;
@@ -144,6 +150,37 @@ function HomePage() {
     rafId = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(rafId);
   }, [workFilter]);
+
+  // Smooth auto-scroll for Company Branding modal pages (pauses on hover/touch)
+  useEffect(() => {
+    if (!selectedProject?.galleryUrls?.length) return;
+    brandScrollPausedRef.current = false;
+    let rafId = 0;
+    let carry = 0;
+
+    const step = () => {
+      const el = brandScrollRef.current;
+      if (el && !brandScrollPausedRef.current) {
+        const maxScroll = el.scrollHeight - el.clientHeight;
+        if (maxScroll > 4) {
+          carry += 0.85;
+          if (carry >= 1) {
+            const px = Math.floor(carry);
+            carry -= px;
+            if (el.scrollTop + px >= maxScroll) {
+              el.scrollTop = 0;
+            } else {
+              el.scrollTop += px;
+            }
+          }
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [selectedProject]);
 
   const roles = ["GRAPHIC DESIGNER", "AI VIDEO CREATOR"];
 
@@ -282,22 +319,52 @@ function HomePage() {
   const heroTextOpacity = Math.max(0, 1 - clampedP / 0.24);
   const heroTextShift = clampedP * -40;
 
+  const mappedCloudinary: PortfolioProject[] = [
+    ...cloudinaryBrandings.map((brand) => ({
+      id: brand.id,
+      title: brand.title,
+      service: brand.service,
+      category: brand.category,
+      year: brand.year,
+      tools: brand.tools,
+      summary: `${brand.title} — Complete Brand Manual`,
+      deliverables: ["Logo Guidelines", "Brand Manual", "Visual Identity"],
+      visual: brand.category,
+      thumbUrl: brand.coverUrl,
+      fullUrl: brand.pages[0] || brand.coverUrl,
+      galleryUrls: brand.pages,
+      galleryAspect: brand.aspect,
+    })),
+    ...cloudinaryPosters.map((item) => ({
+      id: item.id,
+      title: item.title,
+      service: item.service,
+      category: item.category,
+      year: item.year,
+      tools: item.tools,
+      summary: `${item.service} created by Sanjeev.`,
+      deliverables: ["1080×1350 Poster", "Print & Social Ready"],
+      visual: item.category,
+      thumbUrl: item.thumbUrl,
+      fullUrl: item.fullUrl,
+    })),
+    ...cloudinaryLogos.map((item) => ({
+      id: item.id,
+      title: item.title,
+      service: item.service,
+      category: item.category,
+      year: item.year,
+      tools: item.tools,
+      summary: `${item.service} created by Sanjeev.`,
+      deliverables: ["Vector Logo", "Brand Identity"],
+      visual: item.category,
+      thumbUrl: item.thumbUrl,
+      fullUrl: item.fullUrl,
+    })),
+  ].map((item, idx) => ({ ...item, id: String(idx + 1).padStart(2, "0") }));
+
   const activeProjects: PortfolioProject[] =
-    cloudinaryPosters.length > 0
-      ? cloudinaryPosters.map((poster) => ({
-          id: poster.id,
-          title: poster.title,
-          service: poster.service,
-          category: poster.category,
-          year: poster.year,
-          tools: poster.tools,
-          summary: `${poster.service} created by Sanjeev.`,
-          deliverables: ["1080×1350 Poster", "Print & Social Ready"],
-          visual: poster.category,
-          thumbUrl: poster.thumbUrl,
-          fullUrl: poster.fullUrl,
-        }))
-      : portfolioProjects;
+    mappedCloudinary.length > 0 ? mappedCloudinary : portfolioProjects;
 
   const filteredProjects =
     workFilter === "all"
@@ -433,35 +500,34 @@ function HomePage() {
       <main id="top" onMouseMove={handleStageMouseMove}>
         {/* ================= SCROLL-CHOREOGRAPHED 3D CHARACTER STAGE (Hero -> About -> What I Do) ================= */}
         <div ref={stageRef} className="relative">
-          {/* Continuous Fixed Character Layer */}
-          {charOpacity > 0.01 && (
+          {/* Continuous Fixed Character Layer (stays mounted to avoid reloading GLB on scroll) */}
+          <div
+            aria-hidden="true"
+            style={{
+              opacity: charOpacity,
+              visibility: charOpacity > 0.01 ? "visible" : "hidden",
+              transform: `translate3d(${charX}vw, ${charY}vh, 0) scale(${charScale})`,
+            }}
+            className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center will-change-transform"
+          >
+            {/* Dynamic Purple Ambient Rim Glow */}
             <div
-              aria-hidden="true"
               style={{
-                opacity: charOpacity,
-                transform: `translate3d(${charX}vw, ${charY}vh, 0) scale(${charScale})`,
+                transform: `translate3d(${mouseNorm.x * 16}px, ${mouseNorm.y * 12}px, 0)`,
               }}
-              className="pointer-events-none fixed inset-0 z-10 flex items-center justify-center will-change-transform"
-            >
-              {/* Dynamic Purple Ambient Rim Glow */}
-              <div
-                style={{
-                  transform: `translate3d(${mouseNorm.x * 16}px, ${mouseNorm.y * 12}px, 0)`,
-                }}
-                className="absolute h-[340px] w-[340px] rounded-full bg-[#7e22ce]/40 blur-[110px] sm:h-[460px] sm:w-[460px]"
-              />
+              className="absolute h-[340px] w-[340px] rounded-full bg-[#7e22ce]/40 blur-[110px] sm:h-[460px] sm:w-[460px]"
+            />
 
-              {/* Real-Time 3D GLB Character (Hero -> About Me) */}
-              <div className="relative flex items-center justify-center">
-                <Character3D
-                  mouseX={mouseNorm.x}
-                  mouseY={mouseNorm.y}
-                  scrollYaw={scrollYaw}
-                  className="h-[360px] w-[360px] sm:h-[460px] sm:w-[460px] lg:h-[540px] lg:w-[540px]"
-                />
-              </div>
+            {/* Real-Time 3D GLB Character (Hero -> About Me) */}
+            <div className="relative flex items-center justify-center">
+              <Character3D
+                mouseX={mouseNorm.x}
+                mouseY={mouseNorm.y}
+                scrollYaw={scrollYaw}
+                className="h-[360px] w-[360px] sm:h-[460px] sm:w-[460px] lg:h-[540px] lg:w-[540px]"
+              />
             </div>
-          )}
+          </div>
 
           {/* ================= 01. HERO SECTION ================= */}
           <section className="relative z-20 flex min-h-screen items-center justify-center px-5 pt-20 pb-16 sm:px-8 lg:px-16">
@@ -745,72 +811,88 @@ function HomePage() {
             ))}
           </div>
 
-          {/* Middle Row: Visual Showcase Cards (scrolls right) */}
+          {/* Middle Row: Real Cloudinary Posters (scrolls right) */}
           <div
             ref={galleryRow1Ref}
             className="mt-10 flex w-max items-center gap-4 will-change-transform sm:gap-5"
           >
-            {[...showcaseRow1, ...showcaseRow1.slice(0, 2)].map((card, idx) => (
-              <div
-                key={`row1-${idx}`}
-                className={`group relative h-44 w-72 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br ${card.bg} p-4 shadow-xl sm:h-52 sm:w-[340px]`}
-              >
+            {(cloudinaryPosters.length > 0
+              ? cloudinaryPosters.filter((_, i) => i % 2 === 0)
+              : [...showcaseRow1, ...showcaseRow1.slice(0, 2)]
+            ).map((item, idx) =>
+              "thumbUrl" in item ? (
                 <div
-                  className={`absolute -left-6 -top-6 h-36 w-36 rounded-full ${card.orb1} opacity-80 blur-md transition-transform duration-500 group-hover:scale-110`}
-                />
-                <div
-                  className={`absolute -bottom-8 right-4 h-40 w-40 rounded-full ${card.orb2} opacity-90 shadow-inner transition-transform duration-500 group-hover:-translate-x-2`}
-                />
-                <div className="absolute right-8 top-8 h-16 w-16 rounded-full bg-white/45 backdrop-blur-sm" />
-                <div className="relative z-10 flex h-full items-end justify-between opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <span className="rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
-                    {card.title}
-                  </span>
-                  <span className="rounded-full bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-black">
-                    {card.tag}
-                  </span>
+                  key={`reel-r1-${item.publicId}-${idx}`}
+                  className="group relative aspect-[4/5] w-44 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[#120d18] shadow-xl sm:w-56"
+                >
+                  <img
+                    src={item.thumbUrl}
+                    alt={item.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 </div>
-              </div>
-            ))}
+              ) : (
+                <div
+                  key={`row1-${idx}`}
+                  className={`group relative h-44 w-72 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br ${item.bg} p-4 shadow-xl sm:h-52 sm:w-[340px]`}
+                >
+                  <div
+                    className={`absolute -left-6 -top-6 h-36 w-36 rounded-full ${item.orb1} opacity-80 blur-md transition-transform duration-500 group-hover:scale-110`}
+                  />
+                  <div
+                    className={`absolute -bottom-8 right-4 h-40 w-40 rounded-full ${item.orb2} opacity-90 shadow-inner transition-transform duration-500 group-hover:-translate-x-2`}
+                  />
+                </div>
+              ),
+            )}
           </div>
 
-          {/* Bottom Row: Visual Showcase Cards (scrolls left, opposite direction) */}
+          {/* Bottom Row: Real Cloudinary Posters (scrolls left, opposite direction) */}
           <div
             ref={galleryRow2Ref}
             className="mt-4 flex w-max items-center gap-4 will-change-transform sm:mt-5 sm:gap-5"
           >
-            {[...showcaseRow2, ...showcaseRow2.slice(0, 2)].map((card, idx) => (
-              <div
-                key={`row2-${idx}`}
-                className={`group relative h-44 w-72 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br ${card.bg} p-4 shadow-xl sm:h-52 sm:w-[340px]`}
-              >
-                {"image" in card && card.image ? (
+            {(cloudinaryPosters.length > 0
+              ? cloudinaryPosters.filter((_, i) => i % 2 === 1)
+              : [...showcaseRow2, ...showcaseRow2.slice(0, 2)]
+            ).map((item, idx) =>
+              "thumbUrl" in item ? (
+                <div
+                  key={`reel-r2-${item.publicId}-${idx}`}
+                  className="group relative aspect-[4/5] w-44 shrink-0 overflow-hidden rounded-2xl border border-white/10 bg-[#120d18] shadow-xl sm:w-56"
+                >
                   <img
-                    src={card.image}
-                    alt={card.title}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    src={item.thumbUrl}
+                    alt={item.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                ) : (
-                  <>
-                    <div
-                      className={`absolute left-8 top-6 h-28 w-28 rounded-full ${card.orb1} opacity-85 blur-[2px] transition-transform duration-500 group-hover:scale-110`}
-                    />
-                    <div
-                      className={`absolute -bottom-6 -right-4 h-36 w-36 rounded-full ${card.orb2} opacity-90 transition-transform duration-500 group-hover:translate-x-2`}
-                    />
-                    <div className="absolute bottom-6 left-6 h-12 w-12 rounded-full bg-white/50 backdrop-blur-sm" />
-                  </>
-                )}
-                <div className="relative z-10 flex h-full items-end justify-between opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  <span className="rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
-                    {card.title}
-                  </span>
-                  <span className="rounded-full bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-black">
-                    {card.tag}
-                  </span>
                 </div>
-              </div>
-            ))}
+              ) : (
+                <div
+                  key={`row2-${idx}`}
+                  className={`group relative h-44 w-72 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br ${item.bg} p-4 shadow-xl sm:h-52 sm:w-[340px]`}
+                >
+                  {"image" in item && item.image ? (
+                    <img
+                      src={item.image}
+                      alt={item.title}
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <>
+                      <div
+                        className={`absolute left-8 top-6 h-28 w-28 rounded-full ${item.orb1} opacity-85 blur-[2px] transition-transform duration-500 group-hover:scale-110`}
+                      />
+                      <div
+                        className={`absolute -bottom-6 -right-4 h-36 w-36 rounded-full ${item.orb2} opacity-90 transition-transform duration-500 group-hover:translate-x-2`}
+                      />
+                    </>
+                  )}
+                </div>
+              ),
+            )}
           </div>
         </section>
 
@@ -945,9 +1027,20 @@ function HomePage() {
 
                   {/* Bottom-Left Label & Pill Button */}
                   <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-6">
-                    <p className="font-mono text-[11px] font-medium text-[#c084fc]">
-                      Social Media Poster
-                    </p>
+                    {project.category === "branding" ? (
+                      <>
+                        <p className="font-mono text-[11px] font-medium text-[#c084fc]">
+                          {project.service}
+                        </p>
+                        <h3 className="font-display mt-0.5 text-xl font-extrabold uppercase tracking-tight text-white">
+                          {project.title}
+                        </h3>
+                      </>
+                    ) : (
+                      <p className="font-mono text-[11px] font-medium text-[#c084fc]">
+                        {project.category === "logo" ? "Logo Design" : "Social Media Poster"}
+                      </p>
+                    )}
 
                     <div className="mt-3">
                       <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#0b080c] shadow-md transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#c084fc]">
@@ -1066,29 +1159,89 @@ function HomePage() {
         </footer>
       </main>
 
-      {/* ================= PROJECT DETAIL MODAL (Clean 1080x1350 Lightbox, No Details/Glow) ================= */}
+      {/* ================= PROJECT DETAIL MODAL (Auto-Scrollable Company Brand Manual OR Clean 1080x1350 Lightbox) ================= */}
       {selectedProject && (
         <div
           onClick={() => setSelectedProject(null)}
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[440px]"
-          >
-            <button
-              type="button"
-              onClick={() => setSelectedProject(null)}
-              aria-label="Close modal"
-              className="absolute -right-3 -top-3 z-10 rounded-full border border-white/20 bg-[#0b080c] p-2 text-white/80 transition-colors hover:text-white"
+          {selectedProject.galleryUrls && selectedProject.galleryUrls.length > 0 ? (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[88vh] w-full max-w-4xl flex-col rounded-2xl border border-white/15 bg-[#0e0b12] p-4 sm:p-6"
             >
-              <X className="h-4 w-4" />
-            </button>
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-widest text-[#c084fc]">
+                    {selectedProject.service}
+                  </p>
+                  <h3 className="font-display text-lg font-bold uppercase text-white sm:text-xl">
+                    {selectedProject.title} — Brand Manual
+                  </h3>
+                </div>
 
-            <div className="aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b080c]">
-              <ProjectCardVisual project={selectedProject} fullRes />
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  aria-label="Close modal"
+                  className="rounded-full border border-white/20 bg-[#0b080c] p-2 text-white/80 transition-colors hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Smooth Auto-Scrolling & Mouse-Scrollable Brand Manual Pages */}
+              <div
+                ref={brandScrollRef}
+                onMouseEnter={() => {
+                  brandScrollPausedRef.current = true;
+                }}
+                onMouseLeave={() => {
+                  brandScrollPausedRef.current = false;
+                }}
+                onTouchStart={() => {
+                  brandScrollPausedRef.current = true;
+                }}
+                className="no-scrollbar flex-1 space-y-4 overflow-y-auto rounded-xl pr-1"
+              >
+                {selectedProject.galleryUrls.map((pageUrl, idx) => (
+                  <div
+                    key={pageUrl}
+                    className={`relative mx-auto w-full overflow-hidden rounded-xl border border-white/10 bg-[#08060a] ${
+                      selectedProject.galleryAspect === "portrait"
+                        ? "max-w-[460px] aspect-[4/5]"
+                        : "aspect-[842/595]"
+                    }`}
+                  >
+                    <img
+                      src={pageUrl}
+                      alt={`${selectedProject.title} page ${idx + 1}`}
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[440px]"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close modal"
+                className="absolute -right-3 -top-3 z-10 rounded-full border border-white/20 bg-[#0b080c] p-2 text-white/80 transition-colors hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b080c]">
+                <ProjectCardVisual project={selectedProject} fullRes />
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -1146,13 +1299,21 @@ function ProjectCardVisual({
   fullRes?: boolean;
 }) {
   if (project.thumbUrl || project.fullUrl) {
+    const isLogo = project.category === "logo";
+    const isBranding = project.category === "branding";
     return (
-      <div className="relative h-full w-full overflow-hidden bg-[#0b080c]">
+      <div
+        className={`relative h-full w-full overflow-hidden ${
+          isLogo ? "bg-[#0b080c] p-6" : isBranding ? "bg-[#140f1c] p-4" : "bg-[#0b080c]"
+        }`}
+      >
         <img
           src={fullRes ? project.fullUrl || project.thumbUrl : project.thumbUrl || project.fullUrl}
           alt={project.title}
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+            isLogo || isBranding ? "object-contain" : "object-cover"
+          }`}
         />
       </div>
     );

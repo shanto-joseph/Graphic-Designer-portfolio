@@ -80,55 +80,130 @@ function readEnvFileVar(key: string): string | undefined {
   return undefined;
 }
 
+async function fetchCloudinaryFolder(
+  cloudName: string,
+  auth: string,
+  folder: string,
+  forcedCategory?: { category: PosterCategory; service: string },
+): Promise<CloudinaryPoster[]> {
+  const url = `https://api.cloudinary.com/v1_1/${cloudName}/resources/by_asset_folder?asset_folder=${encodeURIComponent(
+    folder,
+  )}&max_results=100`;
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Basic ${auth}`,
+    },
+  });
+
+  if (!response.ok) {
+    console.error(`Cloudinary fetch error (${folder}):`, response.status, await response.text());
+    return [];
+  }
+
+  const data = (await response.json()) as { resources?: CloudinaryApiResource[] };
+  const resources = (data.resources ?? []).slice().sort((a, b) => {
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+
+  return resources.map((res, index) => {
+    const inferred = forcedCategory ?? inferCategory(res.public_id);
+    const year = res.created_at ? String(new Date(res.created_at).getFullYear()) : "2026";
+    return {
+      id: String(index + 1).padStart(2, "0"),
+      publicId: res.public_id,
+      title: formatTitle(res.public_id),
+      service: inferred.service,
+      category: inferred.category,
+      year,
+      tools: "Photoshop, Illustrator",
+      thumbUrl: buildOptimizedUrl(res.secure_url, "f_auto,q_auto,w_900"),
+      fullUrl: buildOptimizedUrl(res.secure_url, "f_auto,q_auto,w_1200"),
+      width: res.width || 1080,
+      height: res.height || 1350,
+      createdAt: res.created_at,
+    };
+  });
+}
+
+export type CloudinaryBrandProject = {
+  id: string;
+  title: string;
+  service: string;
+  category: "branding";
+  year: string;
+  tools: string;
+  coverUrl: string;
+  pages: string[];
+  aspect: "landscape" | "portrait";
+};
+
 export const getCloudinaryPosters = createServerFn({ method: "GET" }).handler(
-  async (): Promise<CloudinaryPoster[]> => {
+  async (): Promise<{
+    posters: CloudinaryPoster[];
+    logos: CloudinaryPoster[];
+    brandings: CloudinaryBrandProject[];
+  }> => {
     const cloudName = readEnvFileVar("CLOUDINARY_CLOUD_NAME") || "scszz2vx";
     const apiKey = readEnvFileVar("CLOUDINARY_API_KEY");
     const apiSecret = readEnvFileVar("CLOUDINARY_API_SECRET");
-    const folder = readEnvFileVar("CLOUDINARY_FOLDER") || "posters";
+    const postersFolder = readEnvFileVar("CLOUDINARY_FOLDER") || "posters";
+    const logosFolder = readEnvFileVar("CLOUDINARY_LOGO_FOLDER") || "logos";
+    const brandingFolder = readEnvFileVar("CLOUDINARY_BRANDING_FOLDER") || "branding";
+    const brandingBwFolder = readEnvFileVar("CLOUDINARY_BRANDING_BW_FOLDER") || "brandingbw";
 
     if (!apiKey || !apiSecret) {
-      return [];
+      return { posters: [], logos: [], brandings: [] };
     }
 
     const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString("base64");
-    const url = `https://api.cloudinary.com/v1_1/${cloudName}/resources/by_asset_folder?asset_folder=${encodeURIComponent(
-      folder,
-    )}&max_results=100`;
+    const [posters, logos, brandingPages, brandingBwPages] = await Promise.all([
+      fetchCloudinaryFolder(cloudName, auth, postersFolder, {
+        category: "social",
+        service: "Social Media Poster",
+      }),
+      fetchCloudinaryFolder(cloudName, auth, logosFolder, {
+        category: "logo",
+        service: "Logo Design",
+      }),
+      fetchCloudinaryFolder(cloudName, auth, brandingFolder, {
+        category: "branding",
+        service: "Company Branding",
+      }),
+      fetchCloudinaryFolder(cloudName, auth, brandingBwFolder, {
+        category: "branding",
+        service: "Company Branding",
+      }),
+    ]);
 
-    const response = await fetch(url, {
-      headers: {
-        Authorization: `Basic ${auth}`,
-      },
-    });
-
-    if (!response.ok) {
-      console.error("Cloudinary fetch error:", response.status, await response.text());
-      return [];
-    }
-
-    const data = (await response.json()) as { resources?: CloudinaryApiResource[] };
-    const resources = (data.resources ?? []).slice().sort((a, b) => {
-      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    });
-
-    return resources.map((res, index) => {
-      const { category, service } = inferCategory(res.public_id);
-      const year = res.created_at ? String(new Date(res.created_at).getFullYear()) : "2026";
+    const buildBrandProject = (
+      id: string,
+      title: string,
+      pages: CloudinaryPoster[],
+    ): CloudinaryBrandProject | null => {
+      if (pages.length === 0) return null;
+      const sorted = pages
+        .slice()
+        .sort((a, b) => a.publicId.localeCompare(b.publicId, undefined, { numeric: true }));
+      const isPortrait = (sorted[0].height || 0) > (sorted[0].width || 0);
       return {
-        id: String(index + 1).padStart(2, "0"),
-        publicId: res.public_id,
-        title: formatTitle(res.public_id),
-        service,
-        category,
-        year,
-        tools: "Photoshop, Illustrator",
-        thumbUrl: buildOptimizedUrl(res.secure_url, "f_auto,q_auto,w_900"),
-        fullUrl: buildOptimizedUrl(res.secure_url, "f_auto,q_auto,w_1080"),
-        width: res.width || 1080,
-        height: res.height || 1350,
-        createdAt: res.created_at,
+        id,
+        title,
+        service: `Company Branding · ${sorted.length} Pages`,
+        category: "branding",
+        year: sorted[0].year,
+        tools: "Brand Manual, Identity System",
+        coverUrl: sorted[0].thumbUrl,
+        pages: sorted.map((p) => p.fullUrl),
+        aspect: isPortrait ? "portrait" : "landscape",
       };
-    });
+    };
+
+    const brandings = [
+      buildBrandProject("01", "Velora", brandingPages),
+      buildBrandProject("02", "Beyond Women", brandingBwPages),
+    ].filter((b): b is CloudinaryBrandProject => b !== null);
+
+    return { posters, logos, brandings };
   },
 );
