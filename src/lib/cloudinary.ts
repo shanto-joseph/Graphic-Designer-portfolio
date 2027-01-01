@@ -156,7 +156,7 @@ export const getCloudinaryPosters = createServerFn({ method: "GET" }).handler(
       return { posters: [], logos: [], brandings: [] };
     }
 
-    const auth = Buffer.from(`${apiKey}:${apiSecret}`).toString("base64");
+    const auth = btoa(`${apiKey}:${apiSecret}`);
     const [posters, logos, brandingPages, brandingBwPages] = await Promise.all([
       fetchCloudinaryFolder(cloudName, auth, postersFolder, {
         category: "social",
@@ -181,19 +181,20 @@ export const getCloudinaryPosters = createServerFn({ method: "GET" }).handler(
       title: string,
       pages: CloudinaryPoster[],
     ): CloudinaryBrandProject | null => {
-      if (pages.length === 0) return null;
       const sorted = pages
         .slice()
         .sort((a, b) => a.publicId.localeCompare(b.publicId, undefined, { numeric: true }));
-      const isPortrait = (sorted[0].height || 0) > (sorted[0].width || 0);
+      const firstPage = sorted[0];
+      if (!firstPage) return null;
+      const isPortrait = (firstPage.height || 0) > (firstPage.width || 0);
       return {
         id,
         title,
         service: `Company Branding · ${sorted.length} Pages`,
         category: "branding",
-        year: sorted[0].year,
+        year: firstPage.year,
         tools: "Brand Manual, Identity System",
-        coverUrl: sorted[0].thumbUrl,
+        coverUrl: firstPage.thumbUrl,
         pages: sorted.map((p) => p.fullUrl),
         aspect: isPortrait ? "portrait" : "landscape",
       };

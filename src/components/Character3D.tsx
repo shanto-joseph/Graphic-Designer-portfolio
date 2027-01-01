@@ -88,11 +88,11 @@ export function Character3D({
 
     const applyHeadOnlyShader = (material: THREE.Material) => {
       material.onBeforeCompile = (shader) => {
-        shader.uniforms.uHeadYaw = headUniforms.uHeadYaw;
-        shader.uniforms.uHeadPitch = headUniforms.uHeadPitch;
-        shader.uniforms.uNeckLowY = headUniforms.uNeckLowY;
-        shader.uniforms.uNeckHighY = headUniforms.uNeckHighY;
-        shader.uniforms.uNeckPivotY = headUniforms.uNeckPivotY;
+        shader.uniforms["uHeadYaw"] = headUniforms.uHeadYaw;
+        shader.uniforms["uHeadPitch"] = headUniforms.uHeadPitch;
+        shader.uniforms["uNeckLowY"] = headUniforms.uNeckLowY;
+        shader.uniforms["uNeckHighY"] = headUniforms.uNeckHighY;
+        shader.uniforms["uNeckPivotY"] = headUniforms.uNeckPivotY;
 
         shader.vertexShader =
           `
