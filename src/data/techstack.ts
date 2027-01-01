@@ -1,15 +1,45 @@
-export type TechStackSphere = {
+export type TechStackItem = {
   label: string;
   name: string;
-  size: string;
-  delay: string;
-  accent: boolean;
+  role: string;
+  brandColor: string;
+  brandBg: string;
 };
 
-export const techStackSpheres: TechStackSphere[] = [
-  { label: "Ps", name: "Photoshop", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0s", accent: false },
-  { label: "Ai", name: "Illustrator", size: "h-28 w-28 sm:h-32 sm:w-32", delay: "0.4s", accent: true },
-  { label: "Id", name: "InDesign", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "0.8s", accent: false },
-  { label: "CapCut", name: "CapCut", size: "h-28 w-28 sm:h-32 sm:w-32", delay: "0.3s", accent: true },
-  { label: "Kling", name: "Kling AI", size: "h-24 w-24 sm:h-28 sm:w-28", delay: "1.0s", accent: false },
+export const techStackItems: TechStackItem[] = [
+  {
+    label: "Ps",
+    name: "Photoshop",
+    role: "Photo & Poster Design",
+    brandColor: "#31A8FF",
+    brandBg: "rgba(49, 168, 255, 0.14)",
+  },
+  {
+    label: "Ai",
+    name: "Illustrator",
+    role: "Vector & Branding",
+    brandColor: "#FF9A00",
+    brandBg: "rgba(255, 154, 0, 0.14)",
+  },
+  {
+    label: "Id",
+    name: "InDesign",
+    role: "Editorial & Manuals",
+    brandColor: "#FF3366",
+    brandBg: "rgba(255, 51, 102, 0.14)",
+  },
+  {
+    label: "CapCut",
+    name: "CapCut",
+    role: "Reels & Motion Edits",
+    brandColor: "#F5F4F8",
+    brandBg: "rgba(245, 244, 248, 0.12)",
+  },
+  {
+    label: "Kling",
+    name: "Kling AI",
+    role: "Generative AI Video",
+    brandColor: "#C084FC",
+    brandBg: "rgba(192, 132, 252, 0.16)",
+  },
 ];

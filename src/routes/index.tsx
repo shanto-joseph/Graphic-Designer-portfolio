@@ -25,7 +25,7 @@ import {
   type ProjectCategory,
 } from "@/data/projects";
 import { showcaseLogos, showcaseRow1, showcaseRow2 } from "@/data/showcase";
-import { techStackSpheres } from "@/data/techstack";
+import { techStackItems } from "@/data/techstack";
 import { getCloudinaryPosters } from "@/lib/cloudinary";
 
 export const Route = createFileRoute("/")({
@@ -308,9 +308,14 @@ function HomePage() {
     : clampedP < 0.45
       ? lerp(0.76, 0.54, clampedP / 0.45)
       : 0.54;
-  // Portrait fades out cleanly after About Me (p = 0.55 -> 0.72) so it never overlaps What I Do
-  const charOpacity =
-    clampedP <= 0.55 ? 1 : Math.max(0, 1 - (clampedP - 0.55) / 0.16);
+  // Portrait fades out cleanly after About Me on desktop, and right after Hero on mobile so it never sits behind About Me text
+  const charOpacity = isDesktop
+    ? clampedP <= 0.55
+      ? 1
+      : Math.max(0, 1 - (clampedP - 0.55) / 0.16)
+    : clampedP <= 0.16
+      ? 1
+      : Math.max(0, 1 - (clampedP - 0.16) / 0.14);
   const scrollYaw = isDesktop ? lerp(0, 0.45, Math.min(1, clampedP / 0.48)) : 0;
 
   // Hero text fades smoothly on scroll
@@ -578,7 +583,7 @@ function HomePage() {
 
           {/* ================= 02. ABOUT ME SECTION ================= */}
           <section id="about" className="relative z-20 flex min-h-screen items-center border-t border-white/5 px-5 py-16 sm:px-8 lg:px-16 lg:py-24">
-            <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-8 pt-60 text-center lg:grid-cols-12 lg:gap-12 lg:pt-0 lg:text-left">
+            <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-8 pt-6 text-center lg:grid-cols-12 lg:gap-12 lg:pt-0 lg:text-left">
               {/* Left Spacer (Character glides here on scroll!) */}
               <div className="hidden lg:col-span-5 lg:block" />
 
@@ -632,7 +637,7 @@ function HomePage() {
                 />
                 <div className="relative flex items-center justify-center">
                   <img
-                    src="/char-desk.png"
+                    src="https://res.cloudinary.com/scszz2vx/image/upload/f_auto,q_auto/v1798805317/site_char_desk.png"
                     alt="Sanjeev working at studio desk"
                     className="relative h-auto w-[330px] max-w-none drop-shadow-[0_28px_65px_rgba(0,0,0,0.85)] sm:w-[540px] lg:w-[760px] xl:w-[860px]"
                   />
@@ -641,9 +646,9 @@ function HomePage() {
                   <div
                     style={{ animation: "float-orb 5.2s ease-in-out infinite", animationDelay: "0s" }}
                     title="Adobe Photoshop"
-                    className="pointer-events-none absolute -top-[7%] left-[29%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#31A8FF] bg-[#001E36]/95 shadow-[0_8px_24px_rgba(49,168,255,0.45)] backdrop-blur-md sm:h-11 sm:w-11"
+                    className="pointer-events-none absolute -top-[9%] left-[29%] z-20 flex h-7 w-7 items-center justify-center rounded-lg border-2 border-[#31A8FF] bg-[#001E36]/95 shadow-[0_8px_24px_rgba(49,168,255,0.45)] backdrop-blur-md sm:-top-[7%] sm:h-10 sm:w-10 sm:rounded-xl lg:h-11 lg:w-11"
                   >
-                    <span className="font-display text-sm font-extrabold tracking-tight text-[#31A8FF] sm:text-base">
+                    <span className="font-display text-[11px] font-extrabold tracking-tight text-[#31A8FF] sm:text-sm lg:text-base">
                       Ps
                     </span>
                   </div>
@@ -652,9 +657,9 @@ function HomePage() {
                   <div
                     style={{ animation: "float-orb 5.8s ease-in-out infinite", animationDelay: "0.7s" }}
                     title="Adobe Illustrator"
-                    className="pointer-events-none absolute -top-[1%] left-[58%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#FF9A00] bg-[#330000]/95 shadow-[0_8px_24px_rgba(255,154,0,0.45)] backdrop-blur-md sm:h-11 sm:w-11"
+                    className="pointer-events-none absolute -top-[2%] left-[58%] z-20 flex h-7 w-7 items-center justify-center rounded-lg border-2 border-[#FF9A00] bg-[#330000]/95 shadow-[0_8px_24px_rgba(255,154,0,0.45)] backdrop-blur-md sm:-top-[1%] sm:h-10 sm:w-10 sm:rounded-xl lg:h-11 lg:w-11"
                   >
-                    <span className="font-display text-sm font-extrabold tracking-tight text-[#FF9A00] sm:text-base">
+                    <span className="font-display text-[11px] font-extrabold tracking-tight text-[#FF9A00] sm:text-sm lg:text-base">
                       Ai
                     </span>
                   </div>
@@ -663,9 +668,9 @@ function HomePage() {
                   <div
                     style={{ animation: "float-orb 6.2s ease-in-out infinite", animationDelay: "1.2s" }}
                     title="Adobe InDesign"
-                    className="pointer-events-none absolute left-[20%] top-[36%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#FF3366] bg-[#49021F]/95 shadow-[0_8px_24px_rgba(255,51,102,0.45)] backdrop-blur-md sm:h-11 sm:w-11"
+                    className="pointer-events-none absolute left-[18%] top-[34%] z-20 flex h-7 w-7 items-center justify-center rounded-lg border-2 border-[#FF3366] bg-[#49021F]/95 shadow-[0_8px_24px_rgba(255,51,102,0.45)] backdrop-blur-md sm:left-[20%] sm:top-[36%] sm:h-10 sm:w-10 sm:rounded-xl lg:h-11 lg:w-11"
                   >
-                    <span className="font-display text-sm font-extrabold tracking-tight text-[#FF3366] sm:text-base">
+                    <span className="font-display text-[11px] font-extrabold tracking-tight text-[#FF3366] sm:text-sm lg:text-base">
                       Id
                     </span>
                   </div>
@@ -674,12 +679,13 @@ function HomePage() {
                   <div
                     style={{ animation: "float-orb 5.5s ease-in-out infinite", animationDelay: "0.4s" }}
                     title="CapCut"
-                    className="pointer-events-none absolute left-[62%] top-[67%] z-20 flex h-10 w-10 items-center justify-center rounded-xl border border-white/30 bg-[#0b080c]/95 shadow-[0_8px_24px_rgba(255,255,255,0.22)] backdrop-blur-md sm:h-11 sm:w-11"
+                    className="pointer-events-none absolute left-[62%] top-[68%] z-20 flex h-7 w-7 items-center justify-center overflow-hidden rounded-lg shadow-[0_8px_24px_rgba(255,255,255,0.22)] sm:top-[67%] sm:h-10 sm:w-10 sm:rounded-xl lg:h-11 lg:w-11"
                   >
-                    <svg viewBox="0 0 32 32" className="h-5 w-5 text-white sm:h-6 sm:w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M7 9l15 7-15 7V9z" />
-                      <path d="M22 9v14" />
-                    </svg>
+                    <img
+                      src="https://res.cloudinary.com/scszz2vx/image/upload/f_auto,q_auto/v1798805319/site_capcut_logo.png"
+                      alt="CapCut"
+                      className="h-full w-full object-cover"
+                    />
                   </div>
                 </div>
               </div>
@@ -1112,23 +1118,53 @@ function HomePage() {
               Design &amp; AI Video tools I use to bring concepts to life
             </p>
 
-            {/* Floating Glossy 3D Spheres */}
-            <div className="mt-14 flex flex-wrap items-center justify-center gap-5 sm:gap-7">
-              {techStackSpheres.map((tool) => (
+            {/* Trending Glassmorphic Bento Tool Cards (Desktop & Mobile) */}
+            <div className="mt-12 grid grid-cols-2 gap-3.5 sm:grid-cols-3 sm:gap-4 lg:mt-14 lg:grid-cols-5 lg:gap-5">
+              {techStackItems.map((tool, idx) => (
                 <div
                   key={tool.label}
-                  style={{ animation: `float-orb 6s ease-in-out infinite`, animationDelay: tool.delay }}
-                  title={tool.name}
-                  className={`group relative flex ${tool.size} cursor-default flex-col items-center justify-center rounded-full border transition-transform duration-300 hover:scale-110 ${
-                    tool.accent
-                      ? "border-[#c084fc]/50 bg-[radial-gradient(circle_at_30%_30%,#f3e8ff,#c084fc_45%,#581c87_100%)] text-[#0b080c] shadow-[0_20px_50px_rgba(192,132,252,0.35)]"
-                      : "border-white/25 bg-[radial-gradient(circle_at_30%_30%,#ffffff,#d4d4d8_55%,#52525b_100%)] text-[#111015] shadow-[0_20px_45px_rgba(0,0,0,0.65)]"
+                  className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left backdrop-blur-md transition-all duration-300 hover:-translate-y-1 hover:border-[#c084fc]/50 hover:bg-white/[0.06] sm:p-5 ${
+                    idx === techStackItems.length - 1 ? "col-span-2 sm:col-span-1" : ""
                   }`}
                 >
-                  <span className="font-display text-lg font-bold tracking-tight sm:text-xl">{tool.label}</span>
-                  <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider opacity-70">
-                    {tool.name}
-                  </span>
+                  {/* Subtle corner glow on hover */}
+                  <div
+                    aria-hidden="true"
+                    style={{ background: tool.brandBg }}
+                    className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-0 blur-xl transition-opacity duration-300 group-hover:opacity-100"
+                  />
+
+                  <div className="relative z-10 flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-4">
+                    <div
+                      style={{ color: tool.brandColor }}
+                      className="flex h-10 w-10 shrink-0 items-center justify-center font-display text-2xl font-black tracking-tight transition-transform duration-300 group-hover:scale-110 sm:h-11 sm:w-11 sm:text-3xl"
+                    >
+                      {tool.label === "CapCut" ? (
+                        <img
+                          src="https://res.cloudinary.com/scszz2vx/image/upload/f_auto,q_auto/v1798805319/site_capcut_logo.png"
+                          alt="CapCut"
+                          className="h-9 w-9 rounded-lg object-contain sm:h-10 sm:w-10"
+                        />
+                      ) : tool.label === "Kling" ? (
+                        <img
+                          src="https://res.cloudinary.com/scszz2vx/image/upload/f_auto,q_auto/v1798805320/site_kling_logo.png"
+                          alt="Kling AI"
+                          className="h-9 w-9 object-contain mix-blend-screen sm:h-10 sm:w-10"
+                        />
+                      ) : (
+                        tool.label
+                      )}
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-sm font-semibold text-white sm:text-base">
+                        {tool.name}
+                      </h3>
+                      <p className="mt-0.5 font-mono text-[10px] tracking-wide text-white/50 sm:text-[11px]">
+                        {tool.role}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
