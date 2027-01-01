@@ -57,6 +57,10 @@ function buildOptimizedUrl(secureUrl: string, transform: string): string {
 }
 
 function readEnvFileVar(key: string): string | undefined {
+  const cfEnv = (globalThis as { __CF_ENV__?: Record<string, unknown> }).__CF_ENV__;
+  if (cfEnv && typeof cfEnv[key] === "string" && cfEnv[key]) {
+    return cfEnv[key] as string;
+  }
   if (process.env[key]) return process.env[key];
   try {
     // Fallback for `vite dev` where non-VITE_ keys in .env aren't auto-loaded into process.env
