@@ -77,13 +77,13 @@ export function Character3D({
     const pivot = new THREE.Group();
     scene.add(pivot);
 
-    // Shared uniforms so ONLY the head/neck vertices rotate toward the mouse cursor
+    // Shared uniforms so ONLY the head/neck vertices rotate toward the mouse cursor (below chin/beard)
     const headUniforms = {
       uHeadYaw: { value: 0 },
       uHeadPitch: { value: 0 },
-      uNeckLowY: { value: -0.14 },
-      uNeckHighY: { value: 0.02 },
-      uNeckPivotY: { value: -0.06 },
+      uNeckLowY: { value: -0.145 },
+      uNeckHighY: { value: -0.085 },
+      uNeckPivotY: { value: -0.095 },
     };
 
     const applyHeadOnlyShader = (material: THREE.Material) => {
@@ -102,6 +102,13 @@ export function Character3D({
           uniform float uNeckHighY;
           uniform float uNeckPivotY;
 
+          float getHeadWeight(vec3 p) {
+            // Keep blend strictly on the neck below the chin; any forward chin/beard vertex (+Z) moves 100% with the head
+            float neckBlend = smoothstep(uNeckLowY, uNeckHighY, p.y);
+            float chinForward = smoothstep(0.045, 0.085, p.z) * smoothstep(-0.105, -0.075, p.y);
+            return clamp(max(neckBlend, chinForward), 0.0, 1.0);
+          }
+
           vec3 rotateHeadVec(vec3 v, float yaw, float pitch) {
             float cp = cos(pitch);
             float sp = sin(pitch);
@@ -116,7 +123,7 @@ export function Character3D({
           "#include <beginnormal_vertex>",
           `
           #include <beginnormal_vertex>
-          float headWeightN = smoothstep(uNeckLowY, uNeckHighY, position.y);
+          float headWeightN = getHeadWeight(position);
           objectNormal = normalize(rotateHeadVec(objectNormal, uHeadYaw * headWeightN, uHeadPitch * headWeightN));
           `,
         );
@@ -125,7 +132,7 @@ export function Character3D({
           "#include <begin_vertex>",
           `
           #include <begin_vertex>
-          float headWeightV = smoothstep(uNeckLowY, uNeckHighY, position.y);
+          float headWeightV = getHeadWeight(transformed);
           vec3 neckOffset = vec3(0.0, uNeckPivotY, 0.0);
           transformed = rotateHeadVec(transformed - neckOffset, uHeadYaw * headWeightV, uHeadPitch * headWeightV) + neckOffset;
           `,
@@ -162,10 +169,10 @@ export function Character3D({
         model.scale.setScalar(scale);
         model.position.set(-center.x * scale, -center.y * scale - 0.05, -center.z * scale);
 
-        // Calibrate neck thresholds in local mesh space
-        headUniforms.uNeckLowY.value = box.min.y / scale + (size.y / scale) * 0.36;
-        headUniforms.uNeckHighY.value = box.min.y / scale + (size.y / scale) * 0.52;
-        headUniforms.uNeckPivotY.value = box.min.y / scale + (size.y / scale) * 0.44;
+        // Calibrate neck thresholds strictly below the chin/beard so the beard never stretches
+        headUniforms.uNeckLowY.value = box.min.y / scale + (size.y / scale) * 0.355;
+        headUniforms.uNeckHighY.value = box.min.y / scale + (size.y / scale) * 0.415;
+        headUniforms.uNeckPivotY.value = box.min.y / scale + (size.y / scale) * 0.405;
 
         model.traverse((obj) => {
           if (
@@ -232,8 +239,8 @@ export function Character3D({
       const { mouseX: mx, mouseY: my, scrollYaw: sy } = targetRef.current;
 
       // Only the head tracks the mouse cursor; shoulders & body stay still!
-      const targetHeadYaw = mx * 0.45;
-      const targetHeadPitch = my * 0.24;
+      const targetHeadYaw = mx * 0.36;
+      const targetHeadPitch = my * 0.18;
 
       currentHeadYaw += (targetHeadYaw - currentHeadYaw) * 0.09;
       currentHeadPitch += (targetHeadPitch - currentHeadPitch) * 0.09;

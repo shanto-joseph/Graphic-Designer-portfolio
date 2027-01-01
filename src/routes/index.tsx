@@ -2,16 +2,15 @@ import { useState, useEffect, useRef } from "react";
 import {
   ArrowUpRight,
   ChevronDown,
-  Eye,
   FileText,
   Film,
   Instagram,
-  Layers3,
   Linkedin,
   Mail,
   Menu,
   Palette,
   Phone,
+  Play,
   Sparkles,
   Video,
   X,
@@ -20,7 +19,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { Character3D } from "@/components/Character3D";
 
-type ProjectCategory = "social" | "logo" | "branding" | "packaging" | "video";
+type ProjectCategory = "social" | "logo" | "branding" | "video";
 
 type PortfolioProject = {
   id: string;
@@ -73,18 +72,6 @@ const portfolioProjects: PortfolioProject[] = [
   },
   {
     id: "04",
-    title: "Botanica Skincare Co.",
-    service: "Packaging Design",
-    category: "packaging",
-    year: "2025",
-    tools: "Illustrator, 3D Mockups, Box Dielines, Foil Specs",
-    summary:
-      "Striking retail packaging with tactile bottle labels, custom structural box dielines, pouch graphics, and an unboxing experience built for retail shelves.",
-    deliverables: ["Product Box Dielines", "Bottle & Jar Labels", "Pouch Graphics", "3D Mockups"],
-    visual: "packaging",
-  },
-  {
-    id: "05",
     title: "Monolith AI Launch Film",
     service: "AI Video Creator",
     category: "video",
@@ -96,7 +83,7 @@ const portfolioProjects: PortfolioProject[] = [
     visual: "video",
   },
   {
-    id: "06",
+    id: "05",
     title: "Haven AI Property Tour",
     service: "AI Video Creator",
     category: "video",
@@ -118,11 +105,11 @@ const careerTimeline = [
       "Crafted high-converting social media campaigns, vector logos, and brand visuals for fast-growing lifestyle, food, and tech brands.",
   },
   {
-    role: "Brand & Packaging Designer",
-    company: "Identity & Retail Systems",
+    role: "Brand & Visual Designer",
+    company: "Identity & Creative Systems",
     year: "2026",
     description:
-      "Led end-to-end brand identity systems, custom packaging dielines, bottle & box labels, and editorial design guidelines.",
+      "Led end-to-end brand identity systems, social media campaigns, vector marks, and editorial design guidelines.",
   },
   {
     role: "Creative Designer & AI Video Creator",
@@ -174,6 +161,85 @@ function HomePage() {
   const [scrollP, setScrollP] = useState(0);
   const [isDesktop, setIsDesktop] = useState(true);
   const stageRef = useRef<HTMLDivElement>(null);
+  const reelSectionRef = useRef<HTMLElement>(null);
+  const logoRowRef = useRef<HTMLDivElement>(null);
+  const galleryRow1Ref = useRef<HTMLDivElement>(null);
+  const galleryRow2Ref = useRef<HTMLDivElement>(null);
+  const workCarouselRef = useRef<HTMLDivElement>(null);
+  const workPausedRef = useRef(false);
+  const dragStateRef = useRef({ isDown: false, startX: 0, scrollLeft: 0, moved: false });
+
+  const handleWorkMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = workCarouselRef.current;
+    if (!el) return;
+    workPausedRef.current = true;
+    dragStateRef.current = {
+      isDown: true,
+      startX: e.pageX - el.offsetLeft,
+      scrollLeft: el.scrollLeft,
+      moved: false,
+    };
+  };
+
+  const handleWorkMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = workCarouselRef.current;
+    const drag = dragStateRef.current;
+    if (!el || !drag.isDown) return;
+    const x = e.pageX - el.offsetLeft;
+    const walk = x - drag.startX;
+    if (Math.abs(walk) > 5) drag.moved = true;
+    el.scrollLeft = drag.scrollLeft - walk * 1.25;
+  };
+
+  const stopWorkDrag = () => {
+    dragStateRef.current.isDown = false;
+  };
+
+  const handleWorkWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const el = workCarouselRef.current;
+    if (!el) return;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) return;
+
+    const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    const atStart = el.scrollLeft <= 1 && delta < 0;
+    const atEnd = el.scrollLeft >= maxScroll - 1 && delta > 0;
+
+    if (!atStart && !atEnd) {
+      e.preventDefault();
+      el.scrollLeft += delta;
+    }
+  };
+
+  // Smooth auto-scroll for My Work carousel (pauses on hover/drag)
+  useEffect(() => {
+    let rafId = 0;
+    let carry = 0;
+
+    const step = () => {
+      const el = workCarouselRef.current;
+      if (el && !workPausedRef.current && !dragStateRef.current.isDown) {
+        const maxScroll = el.scrollWidth - el.clientWidth;
+        if (maxScroll > 2) {
+          carry += 0.65;
+          if (carry >= 1) {
+            const px = Math.floor(carry);
+            carry -= px;
+            el.scrollLeft += px;
+            if (workFilter === "all" && el.scrollLeft >= el.scrollWidth / 2) {
+              el.scrollLeft -= el.scrollWidth / 2;
+            } else if (el.scrollLeft >= maxScroll - 1) {
+              el.scrollLeft = 0;
+            }
+          }
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [workFilter]);
 
   const roles = ["GRAPHIC DESIGNER", "AI VIDEO CREATOR"];
 
@@ -185,24 +251,46 @@ function HomePage() {
     return () => window.removeEventListener("resize", check);
   }, []);
 
-  // Smooth scroll progress across Hero -> About Me -> What I Do (like GSAP ScrollTrigger)
+  // Smooth scroll progress across Hero -> About Me -> What I Do + Horizontal Scroll Parallax for Showcase Reel
   useEffect(() => {
     let targetP = 0;
     let currentP = 0;
+    let targetReel = 0;
+    let currentReel = 0;
     let rafId = 0;
 
     const computeTarget = () => {
       const el = stageRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-      const raw = -rect.top / scrollable;
-      targetP = Math.max(-0.05, Math.min(1.3, raw));
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
+        const raw = -rect.top / scrollable;
+        targetP = Math.max(-0.05, Math.min(1.3, raw));
+      }
+
+      const reelEl = reelSectionRef.current;
+      if (reelEl) {
+        const r = reelEl.getBoundingClientRect();
+        // Progress from when section enters bottom of viewport to when it leaves top
+        targetReel = window.innerHeight - r.top;
+      }
     };
 
     const tick = () => {
       currentP += (targetP - currentP) * 0.12;
+      currentReel += (targetReel - currentReel) * 0.1;
       setScrollP(currentP);
+
+      if (logoRowRef.current) {
+        logoRowRef.current.style.transform = `translate3d(${-currentReel * 0.16}px, 0, 0)`;
+      }
+      if (galleryRow1Ref.current) {
+        galleryRow1Ref.current.style.transform = `translate3d(${-220 + currentReel * 0.24}px, 0, 0)`;
+      }
+      if (galleryRow2Ref.current) {
+        galleryRow2Ref.current.style.transform = `translate3d(${-40 - currentReel * 0.24}px, 0, 0)`;
+      }
+
       rafId = window.requestAnimationFrame(tick);
     };
 
@@ -522,7 +610,7 @@ function HomePage() {
                 <h2 className="font-display mt-5 text-2xl font-medium leading-snug text-white/95 sm:text-3xl lg:text-4xl">
                   I&apos;m a creative graphic designer &amp; AI video creator with a passion for blending visual
                   craft with modern storytelling. Driven by curiosity, I turn ideas into scroll-stopping social
-                  media, iconic logos, packaging, and AI-powered motion.
+                  media, iconic logos, brand systems, and AI-powered motion.
                 </h2>
                 <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
                   <div>
@@ -602,7 +690,7 @@ function HomePage() {
 
                 <p className="mt-3 text-sm leading-relaxed text-white/65">
                   Crafting high-converting social media posts, timeless vector logos, cohesive brand systems, and
-                  shelf-ready product packaging.
+                  editorial visuals.
                 </p>
 
                 {expandedService === "design" && (
@@ -619,7 +707,7 @@ function HomePage() {
                         "Social Media",
                         "Logo Design",
                         "Branding",
-                        "Packaging",
+                        "Editorial",
                       ].map((skill) => (
                         <span
                           key={skill}
@@ -698,6 +786,228 @@ function HomePage() {
         </section>
         </div>
 
+        {/* ================= SCROLL-DRIVEN LOGO & VISUAL SHOWCASE REEL (Above Career & Experience) ================= */}
+        <section
+          ref={reelSectionRef}
+          className="relative overflow-hidden border-t border-white/5 bg-[#0b080c] py-16 sm:py-24"
+        >
+          {/* Edge fade masks */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-[#0b080c] to-transparent sm:w-28"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-[#0b080c] to-transparent sm:w-28"
+          />
+
+          {/* Top Row: Monochrome Brand & Studio Logos (scrolls left) */}
+          <div
+            ref={logoRowRef}
+            className="flex w-max items-center gap-12 px-6 will-change-transform sm:gap-16"
+          >
+            {[
+              { name: "Protosphere", sub: "DESIGN LABS", mark: "dots" },
+              { name: "Thelma Watson", sub: "ART & ILLUSTRATION", mark: "wave" },
+              { name: "Impact Creative", sub: "BRAND STUDIO", mark: "grid" },
+              { name: "SCALER", sub: "GRAPHIC MOTION", mark: "box" },
+              { name: "PIXEL FORGE", sub: "VISUALS", mark: "hex" },
+              { name: "VIOLETA KUBIK", sub: "DESIGN STUDIO", mark: "prism" },
+              { name: "Protosphere", sub: "DESIGN LABS", mark: "dots" },
+              { name: "Thelma Watson", sub: "ART & ILLUSTRATION", mark: "wave" },
+              { name: "Impact Creative", sub: "BRAND STUDIO", mark: "grid" },
+              { name: "SCALER", sub: "GRAPHIC MOTION", mark: "box" },
+              { name: "PIXEL FORGE", sub: "VISUALS", mark: "hex" },
+              { name: "VIOLETA KUBIK", sub: "DESIGN STUDIO", mark: "prism" },
+            ].map((logo, idx) => (
+              <div
+                key={`${logo.name}-${idx}`}
+                className="flex shrink-0 items-center gap-3 opacity-80 transition-opacity hover:opacity-100"
+              >
+                <LogoMark type={logo.mark} />
+                <div>
+                  <p className="font-display text-sm font-bold tracking-tight text-white sm:text-base">
+                    {logo.name}
+                  </p>
+                  <p className="font-mono text-[9px] tracking-[0.2em] uppercase text-white/45">
+                    {logo.sub}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Middle Row: Visual Showcase Cards (scrolls right) */}
+          <div
+            ref={galleryRow1Ref}
+            className="mt-10 flex w-max items-center gap-4 will-change-transform sm:gap-5"
+          >
+            {[
+              {
+                title: "Golden Sphere Study",
+                tag: "3D Motion",
+                bg: "from-[#f59e0b] via-[#fbbf24] to-[#78350f]",
+                orb1: "bg-[#fef3c7]",
+                orb2: "bg-[#d97706]",
+              },
+              {
+                title: "Solar Flare Fluid",
+                tag: "AI Video",
+                bg: "from-[#fb923c] via-[#f8fafc] to-[#ea580c]",
+                orb1: "bg-[#fdba74]",
+                orb2: "bg-[#f97316]",
+              },
+              {
+                title: "Cobalt Coral Reef",
+                tag: "Generative",
+                bg: "from-[#38bdf8] via-[#2563eb] to-[#1e1b4b]",
+                orb1: "bg-[#93c5fd]",
+                orb2: "bg-[#1d4ed8]",
+              },
+              {
+                title: "Neon Citrus Drop",
+                tag: "Branding",
+                bg: "from-[#bef264] via-[#fde047] to-[#65a30d]",
+                orb1: "bg-[#fef08a]",
+                orb2: "bg-[#84cc16]",
+              },
+              {
+                title: "Violet Velvet",
+                tag: "Editorial",
+                bg: "from-[#c084fc] via-[#7e22ce] to-[#2e1065]",
+                orb1: "bg-[#e9d5ff]",
+                orb2: "bg-[#9333ea]",
+              },
+              {
+                title: "Golden Sphere Study",
+                tag: "3D Motion",
+                bg: "from-[#f59e0b] via-[#fbbf24] to-[#78350f]",
+                orb1: "bg-[#fef3c7]",
+                orb2: "bg-[#d97706]",
+              },
+              {
+                title: "Solar Flare Fluid",
+                tag: "AI Video",
+                bg: "from-[#fb923c] via-[#f8fafc] to-[#ea580c]",
+                orb1: "bg-[#fdba74]",
+                orb2: "bg-[#f97316]",
+              },
+            ].map((card, idx) => (
+              <div
+                key={`row1-${idx}`}
+                className={`group relative h-44 w-72 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br ${card.bg} p-4 shadow-xl sm:h-52 sm:w-[340px]`}
+              >
+                <div
+                  className={`absolute -left-6 -top-6 h-36 w-36 rounded-full ${card.orb1} opacity-80 blur-md transition-transform duration-500 group-hover:scale-110`}
+                />
+                <div
+                  className={`absolute -bottom-8 right-4 h-40 w-40 rounded-full ${card.orb2} opacity-90 shadow-inner transition-transform duration-500 group-hover:-translate-x-2`}
+                />
+                <div className="absolute right-8 top-8 h-16 w-16 rounded-full bg-white/45 backdrop-blur-sm" />
+                <div className="relative z-10 flex h-full items-end justify-between opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
+                    {card.title}
+                  </span>
+                  <span className="rounded-full bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-black">
+                    {card.tag}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Bottom Row: Visual Showcase Cards (scrolls left, opposite direction) */}
+          <div
+            ref={galleryRow2Ref}
+            className="mt-4 flex w-max items-center gap-4 will-change-transform sm:mt-5 sm:gap-5"
+          >
+            {[
+              {
+                title: "Glacier Mint",
+                tag: "Social Ad",
+                image: "https://res.cloudinary.com/scszz2vx/image/upload/v1798785467/ad_poster.jpg",
+                bg: "from-[#67e8f9] via-[#0284c7] to-[#0f172a]",
+                orb1: "bg-[#cffafe]",
+                orb2: "bg-[#0369a1]",
+              },
+              {
+                title: "Orchid Bloom 3D",
+                tag: "AI Reel",
+                bg: "from-[#f0abfc] via-[#fde047] to-[#a855f7]",
+                orb1: "bg-[#fae8ff]",
+                orb2: "bg-[#c026d3]",
+              },
+              {
+                title: "Pastel Cloudscape",
+                tag: "Identity",
+                bg: "from-[#fecdd3] via-[#f1f5f9] to-[#fb7185]",
+                orb1: "bg-[#fff1f2]",
+                orb2: "bg-[#f43f5e]",
+              },
+              {
+                title: "Amber Splash",
+                tag: "Product Film",
+                bg: "from-[#fdba74] via-[#f97316] to-[#431407]",
+                orb1: "bg-[#ffedd5]",
+                orb2: "bg-[#ea580c]",
+              },
+              {
+                title: "Electric Cyan",
+                tag: "Logo Motion",
+                bg: "from-[#a5f3fc] via-[#6366f1] to-[#1e1b4b]",
+                orb1: "bg-[#e0e7ff]",
+                orb2: "bg-[#4f46e5]",
+              },
+              {
+                title: "Glacier Mint",
+                tag: "Social Ad",
+                image: "https://res.cloudinary.com/scszz2vx/image/upload/v1798785467/ad_poster.jpg",
+                bg: "from-[#67e8f9] via-[#0284c7] to-[#0f172a]",
+                orb1: "bg-[#cffafe]",
+                orb2: "bg-[#0369a1]",
+              },
+              {
+                title: "Orchid Bloom 3D",
+                tag: "AI Reel",
+                bg: "from-[#f0abfc] via-[#fde047] to-[#a855f7]",
+                orb1: "bg-[#fae8ff]",
+                orb2: "bg-[#c026d3]",
+              },
+            ].map((card, idx) => (
+              <div
+                key={`row2-${idx}`}
+                className={`group relative h-44 w-72 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br ${card.bg} p-4 shadow-xl sm:h-52 sm:w-[340px]`}
+              >
+                {"image" in card && card.image ? (
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                ) : (
+                  <>
+                    <div
+                      className={`absolute left-8 top-6 h-28 w-28 rounded-full ${card.orb1} opacity-85 blur-[2px] transition-transform duration-500 group-hover:scale-110`}
+                    />
+                    <div
+                      className={`absolute -bottom-6 -right-4 h-36 w-36 rounded-full ${card.orb2} opacity-90 transition-transform duration-500 group-hover:translate-x-2`}
+                    />
+                    <div className="absolute bottom-6 left-6 h-12 w-12 rounded-full bg-white/50 backdrop-blur-sm" />
+                  </>
+                )}
+                <div className="relative z-10 flex h-full items-end justify-between opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="rounded-full bg-black/70 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white backdrop-blur-md">
+                    {card.title}
+                  </span>
+                  <span className="rounded-full bg-white/90 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-black">
+                    {card.tag}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* ================= 04. MY CAREER & EXPERIENCE (Matches 00:21 - 00:22) ================= */}
         <section className="relative border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16 lg:py-32">
           <div className="mx-auto max-w-[1100px]">
@@ -748,13 +1058,16 @@ function HomePage() {
           </div>
         </section>
 
-        {/* ================= 05. MY WORK SECTION (Matches 00:23 - 00:29) ================= */}
+        {/* ================= 05. MY WORK CAROUSEL SECTION ================= */}
         <section id="work" className="relative border-t border-white/5 px-5 py-24 sm:px-8 lg:px-16 lg:py-32">
-          <div className="mx-auto max-w-[1280px]">
-            <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-              <h2 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-                My <span className="text-[#c084fc]">Work</span>
-              </h2>
+          <div className="mx-auto max-w-[1360px]">
+            {/* Header Row: Giant Title + Filter Chips */}
+            <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+              <div>
+                <h2 className="font-display bg-gradient-to-b from-white via-white to-[#c084fc] bg-clip-text text-5xl font-extrabold tracking-tight uppercase text-transparent sm:text-6xl lg:text-7xl">
+                  MY WORK
+                </h2>
+              </div>
 
               {/* Filter Chips */}
               <div className="flex flex-wrap gap-2">
@@ -763,13 +1076,17 @@ function HomePage() {
                   { key: "social" as const, label: "Social Media" },
                   { key: "logo" as const, label: "Logo" },
                   { key: "branding" as const, label: "Branding" },
-                  { key: "packaging" as const, label: "Packaging" },
                   { key: "video" as const, label: "AI Video" },
                 ].map((tab) => (
                   <button
                     key={tab.key}
                     type="button"
-                    onClick={() => setWorkFilter(tab.key)}
+                    onClick={() => {
+                      setWorkFilter(tab.key);
+                      if (workCarouselRef.current) {
+                        workCarouselRef.current.scrollTo({ left: 0, behavior: "smooth" });
+                      }
+                    }}
                     className={`rounded-full border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-all ${
                       workFilter === tab.key
                         ? "border-[#c084fc] bg-[#c084fc] font-semibold text-[#0b080c]"
@@ -782,40 +1099,65 @@ function HomePage() {
               </div>
             </div>
 
-            {/* Sleek Divided Grid */}
-            <div className="mt-12 grid grid-cols-1 border-t border-white/10 md:grid-cols-2 lg:grid-cols-3">
-              {filteredProjects.map((project) => (
+            {/* Horizontal Auto-Scroll + Mouse Wheel + Drag-to-Scroll Carousel */}
+            <div
+              ref={workCarouselRef}
+              onWheel={handleWorkWheel}
+              onMouseEnter={() => {
+                workPausedRef.current = true;
+              }}
+              onMouseDown={handleWorkMouseDown}
+              onMouseMove={handleWorkMouseMove}
+              onMouseUp={stopWorkDrag}
+              onMouseLeave={() => {
+                stopWorkDrag();
+                workPausedRef.current = false;
+              }}
+              className="no-scrollbar mt-10 flex cursor-grab select-none gap-5 overflow-x-auto pb-4 active:cursor-grabbing sm:gap-6"
+            >
+              {(workFilter === "all"
+                ? [...filteredProjects, ...filteredProjects]
+                : filteredProjects
+              ).map((project, idx) => (
                 <article
-                  key={project.id}
-                  onClick={() => setSelectedProject(project)}
-                  className="group flex cursor-pointer flex-col justify-between border-b border-white/10 p-6 transition-colors hover:bg-white/[0.03] md:border-r md:p-8"
+                  key={`${project.id}-${idx}`}
+                  onClick={() => {
+                    if (dragStateRef.current.moved) return;
+                    setSelectedProject(project);
+                  }}
+                  className="group relative aspect-[4/5] w-[270px] shrink-0 cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#120d18] transition-all duration-300 hover:border-[#c084fc]/60 sm:w-[310px] lg:w-[340px]"
                 >
-                  <div>
-                    <div className="flex items-start justify-between gap-4">
-                      <span className="font-display text-4xl font-bold text-white/85 transition-colors group-hover:text-[#c084fc]">
-                        {project.id}
-                      </span>
-                      <div className="text-right">
-                        <h3 className="font-display text-lg font-semibold text-white">{project.title}</h3>
-                        <p className="text-xs text-white/50">{project.service}</p>
-                      </div>
-                    </div>
-
-                    <div className="mt-5">
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-white/40">
-                        Tools and features
-                      </p>
-                      <p className="mt-1 text-xs text-white/75">{project.tools}</p>
-                    </div>
+                  {/* Visual Background */}
+                  <div className="absolute inset-0">
+                    <ProjectCardVisual project={project} />
                   </div>
 
-                  {/* Visual Card Preview */}
-                  <div className="relative mt-6 aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#130d1a]">
-                    <ProjectCardVisual project={project} />
-                    <div className="absolute inset-0 flex items-center justify-center bg-[#0b080c]/60 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover:opacity-100">
-                      <span className="inline-flex items-center gap-2 rounded-full bg-[#c084fc] px-4 py-2 font-mono text-xs font-semibold uppercase text-[#0b080c]">
-                        <Eye className="h-3.5 w-3.5" />
-                        View Project
+                  {/* Dark Bottom Readability Gradient */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b080c] via-[#0b080c]/30 to-black/25"
+                  />
+
+                  {/* Top-Left Large Outlined Number (01, 02, 03...) */}
+                  <span className="outline-number font-display pointer-events-none absolute left-5 top-4 select-none text-5xl font-extrabold tracking-tight sm:text-6xl">
+                    {project.id}
+                  </span>
+
+                  {/* Bottom-Left Info & Pill Button */}
+                  <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:p-6">
+                    <p className="font-mono text-[11px] font-medium text-[#c084fc]">
+                      {project.service}
+                    </p>
+                    <h3 className="font-display mt-1 text-xl font-extrabold uppercase leading-tight tracking-tight text-white sm:text-2xl">
+                      {project.title}
+                    </h3>
+
+                    <div className="mt-4">
+                      <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-semibold text-[#0b080c] shadow-md transition-transform duration-200 group-hover:scale-105 group-hover:bg-[#c084fc]">
+                        <span>View project</span>
+                        <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0b080c] text-white">
+                          <Play className="h-2.5 w-2.5 fill-current" />
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -932,50 +1274,27 @@ function HomePage() {
         </footer>
       </main>
 
-      {/* ================= PROJECT DETAIL MODAL ================= */}
+      {/* ================= PROJECT DETAIL MODAL (Clean 1080x1350 Lightbox, No Details/Glow) ================= */}
       {selectedProject && (
         <div
           onClick={() => setSelectedProject(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-[#120d18] p-6 shadow-[0_24px_80px_rgba(126,34,206,0.35)] sm:p-8"
+            className="relative w-full max-w-[440px]"
           >
             <button
               type="button"
               onClick={() => setSelectedProject(null)}
               aria-label="Close modal"
-              className="absolute right-4 top-4 rounded-full border border-white/15 p-2 text-white/70 transition-colors hover:border-[#c084fc] hover:text-white"
+              className="absolute -right-3 -top-3 z-10 rounded-full border border-white/20 bg-[#0b080c] p-2 text-white/80 transition-colors hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <span className="font-mono text-xs uppercase tracking-widest text-[#c084fc]">
-              {selectedProject.id} / {selectedProject.service} · {selectedProject.year}
-            </span>
-            <h3 className="font-display mt-2 text-2xl font-bold text-white sm:text-3xl">
-              {selectedProject.title}
-            </h3>
-
-            <div className="mt-5 aspect-[16/9] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b080c]">
+            <div className="aspect-[4/5] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b080c]">
               <ProjectCardVisual project={selectedProject} />
-            </div>
-
-            <p className="mt-5 text-sm leading-relaxed text-white/70">{selectedProject.summary}</p>
-
-            <div className="mt-5">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-white/45">Deliverables</p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {selectedProject.deliverables.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full border border-[#c084fc]/35 bg-[#c084fc]/10 px-3 py-1 text-xs text-[#e9d5ff]"
-                  >
-                    {item}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
         </div>
@@ -1005,7 +1324,7 @@ function HomePage() {
             <div className="mt-5 space-y-3 border-t border-white/10 pt-4 text-sm text-white/75">
               <p>
                 <strong className="text-white">Core Focus:</strong> Social Media Campaigns, Logo Design, Branding
-                Systems, Packaging Dielines, and AI Video Production.
+                Systems, and AI Video Production.
               </p>
               <p>
                 <strong className="text-white">Toolkit:</strong> Adobe Photoshop, Illustrator, After Effects,
@@ -1061,15 +1380,13 @@ function ProjectCardVisual({ project }: { project: PortfolioProject }) {
 
   if (project.visual === "social") {
     return (
-      <div className="relative flex h-full w-full items-center justify-center gap-3 bg-gradient-to-br from-[#1d112b] to-[#0b080c] p-5">
-        <div className="h-32 w-24 -rotate-6 rounded-xl border border-white/15 bg-white/5 p-3 shadow-lg">
-          <span className="font-mono text-[9px] text-[#c084fc]">FEED 01</span>
-          <p className="font-display mt-3 text-sm font-bold leading-tight text-white">BOLD MOTION</p>
-        </div>
-        <div className="h-36 w-28 rotate-3 rounded-xl border border-[#c084fc]/50 bg-[#c084fc]/20 p-3 shadow-[0_0_30px_rgba(192,132,252,0.2)]">
-          <span className="font-mono text-[9px] text-white/80">CAROUSEL</span>
-          <p className="font-display mt-4 text-base font-bold leading-tight text-white">STOP THE SCROLL</p>
-        </div>
+      <div className="relative h-full w-full overflow-hidden bg-[#0b080c]">
+        <img
+          src="https://res.cloudinary.com/scszz2vx/image/upload/v1798785467/ad_poster.jpg"
+          alt={project.title}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b080c]/60 via-transparent to-transparent" />
       </div>
     );
   }
@@ -1084,33 +1401,70 @@ function ProjectCardVisual({ project }: { project: PortfolioProject }) {
     );
   }
 
-  if (project.visual === "branding") {
-    return (
-      <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#181122] to-[#0b080c] p-5">
-        <div className="flex gap-2">
-          <span className="h-6 w-6 rounded-full bg-[#c084fc]" />
-          <span className="h-6 w-6 rounded-full bg-white" />
-          <span className="h-6 w-6 rounded-full border border-white/25 bg-[#120d18]" />
-        </div>
-        <div>
-          <p className="font-display text-2xl font-bold tracking-tight text-white">Aa Bb Cc</p>
-          <p className="font-mono text-[10px] uppercase tracking-widest text-white/50">
-            Visual Identity System
-          </p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-[#191024] to-[#0b080c] p-5">
-      <div className="flex h-32 w-28 flex-col justify-between rounded-xl border border-white/20 bg-white/5 p-3">
-        <Layers3 className="h-4 w-4 text-[#c084fc]" />
-        <div>
-          <p className="font-display text-xs font-bold uppercase text-white">Botanica</p>
-          <p className="font-mono text-[9px] text-white/50">Box Dieline</p>
-        </div>
+    <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#181122] to-[#0b080c] p-5">
+      <div className="flex gap-2">
+        <span className="h-6 w-6 rounded-full bg-[#c084fc]" />
+        <span className="h-6 w-6 rounded-full bg-white" />
+        <span className="h-6 w-6 rounded-full border border-white/25 bg-[#120d18]" />
+      </div>
+      <div>
+        <p className="font-display text-2xl font-bold tracking-tight text-white">Aa Bb Cc</p>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-white/50">
+          Visual Identity System
+        </p>
       </div>
     </div>
+  );
+}
+
+
+function LogoMark({ type }: { type: string }) {
+  if (type === "dots") {
+    return (
+      <svg viewBox="0 0 32 32" className="h-8 w-8 text-white" fill="currentColor">
+        <circle cx="16" cy="7" r="3" />
+        <circle cx="9" cy="19" r="3" />
+        <circle cx="23" cy="19" r="3" />
+        <path d="M16 10l-5.5 7M16 10l5.5 7M12 19h8" stroke="currentColor" strokeWidth="1.8" fill="none" />
+      </svg>
+    );
+  }
+  if (type === "wave") {
+    return (
+      <svg viewBox="0 0 36 24" className="h-7 w-9 text-white" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+        <path d="M3 16c3-8 6-8 9 0s6 8 9 0 6-8 9 0" />
+      </svg>
+    );
+  }
+  if (type === "grid") {
+    return (
+      <svg viewBox="0 0 32 32" className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="4" y="4" width="24" height="24" rx="4" />
+        <path d="M16 4v24M4 16h24M8 8l16 16M24 8L8 24" strokeOpacity="0.65" />
+      </svg>
+    );
+  }
+  if (type === "box") {
+    return (
+      <svg viewBox="0 0 32 32" className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="2">
+        <rect x="5" y="5" width="22" height="22" rx="2" />
+        <path d="M12 20l9-9M15 11h6v6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
+  if (type === "hex") {
+    return (
+      <svg viewBox="0 0 32 32" className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="2">
+        <polygon points="16,3 27,9.5 27,22.5 16,29 5,22.5 5,9.5" />
+        <circle cx="16" cy="16" r="4" fill="currentColor" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 32 32" className="h-8 w-8 text-white" fill="none" stroke="currentColor" strokeWidth="2">
+      <polygon points="16,4 28,26 4,26" />
+      <polygon points="16,12 22,23 10,23" fill="currentColor" fillOpacity="0.35" />
+    </svg>
   );
 }
